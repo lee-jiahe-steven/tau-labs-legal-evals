@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLAUDETTE (Unfair-ToS) — tau labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+  <div class="mainnav">
+    <a href="index.html">Datasets</a><a href="index.html">Tasks</a><a href="index.html">Leaderboards</a><a href="index.html">About</a>
+  </div>
+  <div class="right">
+    <button class="btn dark">GitHub</button>
+    <button class="icobtn" title="Search">⌕</button>
+    <button class="icobtn" title="Share">⤴</button>
+  </div>
+</div></nav>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <a class="crumb" href="index.html">← All datasets</a>
+      <h1>CLAUDETTE (Unfair-ToS) Benchmark<br>Leaderboard</h1>
+      <p class="desc">Given a Terms of Service document segmented into sentences, predict for each sentence whether it contains a potentially unfair clause (binary detection task), and additionally classify detected unfair clauses into one of eight unfairness categories (arbitration, unilateral change, content removal, jurisdiction, choice of law, limitation of liability, unilateral termination, contract by using).</p>
+      <a class="seeex" href="#examples">See example tasks ↓</a>
+      <div class="metarow">
+        <span class="chip">Repo: none ⚠</span>
+        <span class="chip">Task <b>classification</b></span>
+        <span class="chip">Primary <b>F1</b></span>
+        <span class="chip">Models <b>10</b></span>
+        <span class="chip">Lippi et al. <b>2019</b></span>
+      </div>
+    </div>
+    <aside class="rel">
+      <div class="rh"><h3>Related Links</h3><span class="x">✕</span></div>
+      <div class="links">
+        <a class="pill" href="https://arxiv.org/abs/1805.01217"><span class="li"></span>CLAUDETTE (Unfair-ToS) paper (arXiv:1805.01217) <span class="ar">↗</span></a>
+      </div>
+    </aside>
+  </section>
+  <details class="disc" open>
+    <summary><h2>Background</h2><span class="x">✕</span></summary>
+    <div class="body"><p>Standard-form online Terms of Service are typically long, written in specialized legal language, and rarely read by consumers, yet they can contain clauses that EU consumer-protection law (Directive 93/13/EEC) would deem unfair. CLAUDETTE was built to automatically flag such clauses, providing a tool to help consumers, consumer associations, and regulators identify potentially unfair contractual terms without having to read entire contracts manually.</p></div>
+  </details>
+  <details class="disc" open>
+    <summary><h2>Methodology</h2><span class="x">✕</span></summary>
+    <div class="body"><p>The authors built and manually annotated a corpus of 50 Terms of Service documents from major online platforms (e.g. Amazon, Facebook, Google, Dropbox, Airbnb, Twitter, Netflix, Spotify, etc.), tagging clauses in XML with one of 8 unfairness categories and a fairness level (clearly fair / potentially unfair / clearly unfair). After sentence segmentation, tokenization and parsing (Stanford CoreNLP) and discarding fragments shorter than 5 words, the corpus yielded 9,414 sentences (11.0% positive) used for the detection-task experiments (12,011 sentences / 8.6% positive is reported as the overall corpus statistic before this filtering). Models were evaluated with a leave-one-document-out (LOO) procedure: each document is held out as test set in turn, with the rest split into training (4/5) and validation (1/5) for hyper-parameter selection. Precision, recall and F1 were computed per document and macro-averaged. Compared systems for the detection task: a single SVM with bag-of-words features (C1), a combined ensemble of 8 per-category SVMs (C2), an SVM with Tree Kernels (C3), a CNN (C4), an LSTM (C5), a single SVM-HMM performing collective (sequence) classification (C6), a combined ensemble of 8 per-category SVM-HMMs (C7), and a final ensemble/voting combination of C1+C2+C3+C6+C7 (C8), plus Random and Always-Positive baselines. A second experiment trains 8 separate SVM classifiers (one per unfairness category, trained only on unfair clauses) for category classification, evaluated with micro-averaged precision/recall/F1 per tag.</p></div>
+  </details>
+  <div class="callout">
+    <span class="lbl">CLAUDETTE (Unfair-ToS)</span>
+    <p><b>Ensemble (C1+C2+C3+C6+C7)</b> scores the highest on CLAUDETTE (Unfair-ToS) with a F1 of <span class="sc">0.806</span>, followed by <b>SVM -- Combined Model</b> with <span class="sc">0.784</span>, and <b>SVM-HMM -- Combined Model</b> with <span class="sc">0.772</span>.</p>
+  </div>
+  <div class="main">
+    <nav class="side" id="side">
+      <a href="#score" data-t="score"><span class="sq"></span>Unfair clause detection (leave-one-document-out)</a>
+      <a href="#score1" data-t="score1"><span class="sq"></span>Unfairness category classification (micro-averaged, per tag)</a>
+      <a href="#cost"><span class="sq"></span>Cost</a>
+      <a href="#tokens"><span class="sq"></span>Token Usage</a>
+      <a href="#speed"><span class="sq"></span>Speed</a>
+      <a href="#turns"><span class="sq"></span>Turns</a>
+      <a href="#release"><span class="sq"></span>Score vs. Release Date</a>
+      <a href="#examples"><span class="sq"></span>Example Tasks</a>
+    </nav>
+    <div>
+      <section class="section" id="score">
+        <div class="sec-title"><span class="sq"></span><h2>Unfair clause detection (leave-one-document-out)</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score"><button data-metric="Classifier" aria-selected="false">Classifier</button><button data-metric="P" aria-selected="false">P</button><button data-metric="R" aria-selected="false">R</button><button data-metric="F1" aria-selected="true">F1</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score">CLAUDETTE (Unfair-ToS): F1</div>
+                <div class="cs">Unfair clause detection (leave-one-document-out) · reproduced verbatim from Table 4 (results.tex, tab:results_comparison)</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">10 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score"></div>
+              <div class="xaxis" id="xaxis-score"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">Classifier</th><th class="n">P</th><th class="n">R</th><th class="n">F1</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>SVM -- Single Model</td><td class="n">C1</td><td class="n">0.729</td><td class="n">0.830</td><td class="n">0.769</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>SVM -- Combined Model</td><td class="n">C2</td><td class="n">0.806</td><td class="n">0.779</td><td class="n">0.784</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>Tree Kernels</td><td class="n">C3</td><td class="n">0.777</td><td class="n">0.718</td><td class="n">0.739</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>Convolutional Neural Networks</td><td class="n">C4</td><td class="n">0.729</td><td class="n">0.739</td><td class="n">0.722</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>Long Short-Term Memory Networks</td><td class="n">C5</td><td class="n">0.696</td><td class="n">0.723</td><td class="n">0.698</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>SVM-HMM -- Single Model</td><td class="n">C6</td><td class="n">0.759</td><td class="n">0.778</td><td class="n">0.758</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>SVM-HMM -- Combined Model</td><td class="n">C7</td><td class="n">0.848</td><td class="n">0.720</td><td class="n">0.772</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>Ensemble (C1+C2+C3+C6+C7)</td><td class="n">C8</td><td class="n">0.828</td><td class="n">0.798</td><td class="n">0.806</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Random Baseline</td><td class="na">—</td><td class="n">0.125</td><td class="n">0.125</td><td class="n">0.125</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>Always Positive Baseline</td><td class="na">—</td><td class="n">0.123</td><td class="n">1.000</td><td class="n">0.217</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score1">
+        <div class="sec-title"><span class="sq"></span><h2>Unfairness category classification (micro-averaged, per tag)</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score1"><button data-metric="Precision" aria-selected="false">Precision</button><button data-metric="Recall" aria-selected="false">Recall</button><button data-metric="F1" aria-selected="true">F1</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score1">CLAUDETTE (Unfair-ToS): F1</div>
+                <div class="cs">Unfairness category classification (micro-averaged, per tag) · reproduced verbatim from Table 5 (results.tex, tab:tag_details)</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">8 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score1"></div>
+              <div class="xaxis" id="xaxis-score1"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Arbitration</td><td class="n">0.832</td><td class="n">0.814</td><td class="n">0.823</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>Unilateral change</td><td class="n">0.832</td><td class="n">0.814</td><td class="n">0.823</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>Content removal</td><td class="n">0.713</td><td class="n">0.780</td><td class="n">0.745</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>Jurisdiction</td><td class="n">1.000</td><td class="n">0.941</td><td class="n">0.970</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>Choice of law</td><td class="n">0.984</td><td class="n">0.886</td><td class="n">0.932</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>Limitation of liability</td><td class="n">0.961</td><td class="n">0.905</td><td class="n">0.932</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>Unilateral termination</td><td class="n">0.786</td><td class="n">0.932</td><td class="n">0.853</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>Contract by using</td><td class="n">0.949</td><td class="n">0.957</td><td class="n">0.953</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="section" id="cost" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Cost</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Cost per Task — not yet measured</h3>
+          <p>An Artificial-Analysis-style efficiency metric. tau labs reproduces only what each paper reports; inference-cost views are placeholders until measured.</p></div></div>
+      </section>
+      <section class="section" id="tokens" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Token Usage</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Output Tokens — not yet measured</h3>
+          <p>Output tokens per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="speed" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Speed</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Time per Task — not yet measured</h3>
+          <p>Wall-clock time per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="turns" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Turns</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Average Turns — not applicable</h3>
+          <p>These benchmarks are single-shot evaluations, so agent turns generally don't apply; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="release" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Score vs. Release Date</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Score vs. Release Date</h3>
+          <p>Scatter of score against model release date. Placeholder — release dates not yet wired in.</p><div class="scatter-ph"></div></div></div>
+      </section>
+      <section class="section" id="examples" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Example Tasks</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Example Tasks &amp; Submissions</h3>
+          <p>Worked task instances and per-model submissions. Placeholder — tau labs does not fabricate examples; real instances live in the dataset's repo.</p></div></div>
+      </section>
+    </div>
+  </div>
+  <section style="margin-top:56px">
+    <div class="sec-title"><span class="sq"></span><h2 class="serif" style="font-size:26px">Explore other datasets</h2></div>
+    <div class="explore">
+      <a class="xcard" href="billsum.html"><div class="xt">BillSum</div><div class="xd">Extractive summarization benchmark for US Congressional and California state bills, evaluated with ROUGE.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="casehold.html"><div class="xt">CaseHOLD</div><div class="xd">A 53,000+ example multiple-choice legal QA dataset that asks a model to pick the correct holding statement for a citing case-law passage.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="clerc.html"><div class="xt">CLERC</div><div class="xd">A large-scale legal case law dataset for benchmarking long-context citation retrieval and retrieval-augmented legal analysis generation.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="contractnli.html"><div class="xt">ContractNLI</div><div class="xd">A document-level NLI dataset over 607 non-disclosure agreements, where a system must classify each of 17 fixed hypotheses as Entailment, Contradiction, or NotMentioned and identify the supporting evidence spans in the contract.</div><div class="xm">entailment</div></a>
+      <a class="xcard" href="cuad.html"><div class="xt">CUAD</div><div class="xd">Extractive span-identification benchmark over 510 legal contracts labeled by lawyers across 41 clause categories relevant to contract review.</div><div class="xm">extraction</div></a>
+      <a class="xcard" href="eur-lex-sum.html"><div class="xt">EUR-Lex-Sum</div><div class="xd">Multi- and cross-lingual long-form summarization of EU legal acts, with manually curated summaries in up to 24 official European languages.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="ledgar.html"><div class="xt">LEDGAR</div><div class="xd">Multilabel classification of individual contract provisions (clauses) into legal topic labels extracted from SEC EDGAR Exhibit-10 filings.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="legalbench.html"><div class="xt">LegalBench</div><div class="xd">A collaboratively built benchmark of 162 legal reasoning tasks spanning six types of legal reasoning (issue-spotting, rule-recall, rule-application, rule-conclusion, interpretation, rhetorical-understanding), used to evaluate 20 LLMs.</div><div class="xm">multi-task</div></a>
+      <a class="xcard" href="legalbench-rag.html"><div class="xt">LegalBench-RAG</div><div class="xd">Retrieval-only benchmark that scores RAG pipelines on pulling the exact minimal text snippets needed to answer legal questions from four legal corpora.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="maud.html"><div class="xt">MAUD</div><div class="xd">Multiple-choice reading comprehension over merger agreement excerpts, requiring models to pick the correct deal-point answer from expert-defined options across 92 M&amp;A legal questions.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="multi-lexsum.html"><div class="xt">Multi-LexSum</div><div class="xd">Multi-document summarization of civil rights lawsuit case files into expert-written summaries at three granularities (long, short, tiny).</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="privacyqa.html"><div class="xt">PrivacyQA</div><div class="xd">Identify which sentences in a mobile app privacy policy answer a user&#x27;s question about that policy.</div><div class="xm">qa</div></a>
+      <a class="xcard" href="sara.html"><div class="xt">SARA</div><div class="xd">Statutory reasoning over US tax-code sections, testing binary entailment and numeric tax computation.</div><div class="xm">entailment</div></a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div class="bc"><a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+      <p>Faithful, paper-sourced leaderboards for legal-NLP benchmarks. Numbers reproduced from each paper's main table — never recomputed.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="index.html">All datasets</a></li><li><a href="index.html">Task types</a></li><li><a href="index.html">Leaderboards</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="index.html">Methodology</a></li><li><a href="index.html">Data sources</a></li><li><a href="index.html">Contributing</a></li></ul></div>
+    <div><h4>Connect</h4><ul><li><a href="index.html">GitHub</a></li><li><a href="index.html">arXiv sources</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 tau labs. Scores reproduced from source papers.</span><span>Terms · Privacy</span></div>
+</div></footer>
+<div id="fab"><button id="theme" title="Toggle light/dark">◐</button></div>
+<script id="page-data" type="application/json">{"title": "CLAUDETTE (Unfair-ToS)", "sections": [{"id": "score", "defaultMetric": "F1", "metrics": [{"key": "Classifier", "name": "Classifier", "dec": 0, "hib": true}, {"key": "P", "name": "P", "dec": 3, "hib": true}, {"key": "R", "name": "R", "dec": 3, "hib": true}, {"key": "F1", "name": "F1", "dec": 3, "hib": true}], "rows": [{"model": "SVM -- Single Model", "color": "var(--clay)", "tag": "S", "vals": {"Classifier": 1.0, "P": 0.729, "R": 0.83, "F1": 0.769}, "raw": {"Classifier": "C1", "P": "0.729", "R": "0.830", "F1": "0.769"}}, {"model": "SVM -- Combined Model", "color": "var(--violet)", "tag": "S", "vals": {"Classifier": 2.0, "P": 0.806, "R": 0.779, "F1": 0.784}, "raw": {"Classifier": "C2", "P": "0.806", "R": "0.779", "F1": "0.784"}}, {"model": "Tree Kernels", "color": "var(--ggreen)", "tag": "T", "vals": {"Classifier": 3.0, "P": 0.777, "R": 0.718, "F1": 0.739}, "raw": {"Classifier": "C3", "P": "0.777", "R": "0.718", "F1": "0.739"}}, {"model": "Convolutional Neural Networks", "color": "var(--blue)", "tag": "C", "vals": {"Classifier": 4.0, "P": 0.729, "R": 0.739, "F1": 0.722}, "raw": {"Classifier": "C4", "P": "0.729", "R": "0.739", "F1": "0.722"}}, {"model": "Long Short-Term Memory Networks", "color": "var(--pink)", "tag": "L", "vals": {"Classifier": 5.0, "P": 0.696, "R": 0.723, "F1": 0.698}, "raw": {"Classifier": "C5", "P": "0.696", "R": "0.723", "F1": "0.698"}}, {"model": "SVM-HMM -- Single Model", "color": "var(--orange)", "tag": "S", "vals": {"Classifier": 6.0, "P": 0.759, "R": 0.778, "F1": 0.758}, "raw": {"Classifier": "C6", "P": "0.759", "R": "0.778", "F1": "0.758"}}, {"model": "SVM-HMM -- Combined Model", "color": "var(--lime)", "tag": "S", "vals": {"Classifier": 7.0, "P": 0.848, "R": 0.72, "F1": 0.772}, "raw": {"Classifier": "C7", "P": "0.848", "R": "0.720", "F1": "0.772"}}, {"model": "Ensemble (C1+C2+C3+C6+C7)", "color": "var(--black)", "tag": "E", "vals": {"Classifier": 8.0, "P": 0.828, "R": 0.798, "F1": 0.806}, "raw": {"Classifier": "C8", "P": "0.828", "R": "0.798", "F1": "0.806"}}, {"model": "Random Baseline", "color": "var(--clay)", "tag": "R", "vals": {"Classifier": null, "P": 0.125, "R": 0.125, "F1": 0.125}, "raw": {"Classifier": "", "P": "0.125", "R": "0.125", "F1": "0.125"}}, {"model": "Always Positive Baseline", "color": "var(--violet)", "tag": "A", "vals": {"Classifier": null, "P": 0.123, "R": 1.0, "F1": 0.217}, "raw": {"Classifier": "", "P": "0.123", "R": "1.000", "F1": "0.217"}}]}, {"id": "score1", "defaultMetric": "F1", "metrics": [{"key": "Precision", "name": "Precision", "dec": 3, "hib": true}, {"key": "Recall", "name": "Recall", "dec": 3, "hib": true}, {"key": "F1", "name": "F1", "dec": 3, "hib": true}], "rows": [{"model": "Arbitration", "color": "var(--clay)", "tag": "A", "vals": {"Precision": 0.832, "Recall": 0.814, "F1": 0.823}, "raw": {"Precision": "0.832", "Recall": "0.814", "F1": "0.823"}}, {"model": "Unilateral change", "color": "var(--violet)", "tag": "U", "vals": {"Precision": 0.832, "Recall": 0.814, "F1": 0.823}, "raw": {"Precision": "0.832", "Recall": "0.814", "F1": "0.823"}}, {"model": "Content removal", "color": "var(--ggreen)", "tag": "C", "vals": {"Precision": 0.713, "Recall": 0.78, "F1": 0.745}, "raw": {"Precision": "0.713", "Recall": "0.780", "F1": "0.745"}}, {"model": "Jurisdiction", "color": "var(--blue)", "tag": "J", "vals": {"Precision": 1.0, "Recall": 0.941, "F1": 0.97}, "raw": {"Precision": "1.000", "Recall": "0.941", "F1": "0.970"}}, {"model": "Choice of law", "color": "var(--pink)", "tag": "C", "vals": {"Precision": 0.984, "Recall": 0.886, "F1": 0.932}, "raw": {"Precision": "0.984", "Recall": "0.886", "F1": "0.932"}}, {"model": "Limitation of liability", "color": "var(--orange)", "tag": "L", "vals": {"Precision": 0.961, "Recall": 0.905, "F1": 0.932}, "raw": {"Precision": "0.961", "Recall": "0.905", "F1": "0.932"}}, {"model": "Unilateral termination", "color": "var(--lime)", "tag": "U", "vals": {"Precision": 0.786, "Recall": 0.932, "F1": 0.853}, "raw": {"Precision": "0.786", "Recall": "0.932", "F1": "0.853"}}, {"model": "Contract by using", "color": "var(--black)", "tag": "C", "vals": {"Precision": 0.949, "Recall": 0.957, "F1": 0.953}, "raw": {"Precision": "0.949", "Recall": "0.957", "F1": "0.953"}}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('page-data').textContent);
+const $=s=>document.querySelector(s);
+function fmt(v,d){return v==null?'—':Number(v).toFixed(d);}
+function drawSection(sec, metricKey){
+  const m = sec.metrics.find(x=>x.key===metricKey) || sec.metrics[0];
+  const rows = sec.rows.filter(r=>r.vals[m.key]!=null).slice()
+      .sort((a,b)=> m.hib ? b.vals[m.key]-a.vals[m.key] : a.vals[m.key]-b.vals[m.key]);
+  const max = Math.max(...rows.map(r=>Math.abs(r.vals[m.key])), 1e-9);
+  const ct = document.getElementById('ct-'+sec.id);
+  if(ct) ct.textContent = DATA.title+': '+m.name;
+  const gl=[0,25,50,75,100].map(p=>`<div class="gl" style="bottom:${p}%"></div>`).join("");
+  document.getElementById('vchart-'+sec.id).innerHTML = gl + rows.map(r=>`
+    <div class="vbar"><span class="v num">${(r.raw&&r.raw[m.key])||fmt(r.vals[m.key],m.dec)}</span>
+      <div class="col" style="height:${(Math.abs(r.vals[m.key])/max*100).toFixed(1)}%;background:${r.color}"></div></div>`).join("");
+  document.getElementById('xaxis-'+sec.id).innerHTML = rows.map(r=>`
+    <div class="xt"><span class="plogo" style="background:${r.color}">${r.tag}</span><span class="lb">${r.model}</span></div>`).join("");
+}
+DATA.sections.forEach(sec=>{
+  drawSection(sec, sec.defaultMetric);
+  const seg = document.querySelector('[data-seg="'+sec.id+'"]');
+  if(seg) seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    [...seg.children].forEach(x=>x.setAttribute('aria-selected', x===b));
+    drawSection(sec, b.dataset.metric);});
+});
+// scroll-spy
+const links=[...document.querySelectorAll('.side a')];
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+// theme
+$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');
+  const mq=matchMedia('(prefers-color-scheme:dark)').matches;
+  document.documentElement.setAttribute('data-theme', cur?(cur==='dark'?'light':'dark'):(mq?'light':'dark'));};
+</script>
+</body>
+</html>

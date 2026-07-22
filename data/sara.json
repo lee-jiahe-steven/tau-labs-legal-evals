@@ -1,0 +1,73 @@
+{
+  "slug": "sara",
+  "title": "SARA",
+  "paper": {
+    "arxiv_id": "2005.05257",
+    "title": "A Dataset for Statutory Reasoning in Tax Law Entailment and Question Answering",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2005.05257",
+    "authors_short": "Holzenberger et al."
+  },
+  "task": {
+    "one_liner": "Statutory reasoning over US tax-code sections, testing binary entailment and numeric tax computation.",
+    "description": "SARA (StAtutory Reasoning Assessment) pairs simplified sections of the US Internal Revenue Code (covering individuals, marriage/status, dependents, exemptions/deductions, and employment tax) with hand-written natural language cases. Two subtasks: (1) binary entailment, where a case describes a situation and a claim that a given statute section applies, and the system must decide entailment or contradiction; and (2) numerical question answering, where the system must compute the dollar amount of tax owed for a case, requiring application of the full set of statutes plus arithmetic.",
+    "background": "The authors argue that statutory reasoning -- applying complex prescriptive rules written in natural language to a described situation -- is a distinct challenge from typical machine reading, since the relevant knowledge (the law) is stated exactly once rather than learned via distributional statistics. They built SARA to probe whether contemporary NLU models (including BERT and legal-domain-adapted variants) can perform this kind of reasoning, contrasting it with a hand-built symbolic (Prolog) topline that fully solves the task.",
+    "methodology": "Sections of the IRC (Title 26) were manually simplified and translated into a set of natural-language statutes, retaining original section/subsection numbering. For each subsection, annotators wrote a pair of case paragraphs (one where the statute applies, one where it does not); cases were vetted by a law professor. This yields 176 train / 100 test binary entailment cases. A further 100 cases (80 train / 20 test) were built by mixing and manually reconciling pairs of entailment cases into scenarios requiring computation of total tax owed (numerical task). Scoring: entailment is scored by accuracy on the binary True/False label. Numerical questions are scored using a threshold-based \"numerical accuracy\": defining relative error Delta(y,y_hat) = |y - y_hat| / max(0.1*y, 5000) (following the IRS's substantial-understatement-of-tax standard, 26 U.S.C. 6662(d)), a prediction counts as correct if Delta < 1; numerical accuracy is the fraction of test predictions meeting this threshold. The paper's headline evaluation (Table 2 in the source / \"tab:results\") compares a majority/constant baseline against BERT-based models (frozen and unfrozen, ordinary BERT-base-cased vs. Legal BERT, fed the question only / question+context / question+context+statutes) and feedforward (neural and non-neural) models built on either general word2vec vectors or in-domain \"tax vectors\", under the same three input-ablation conditions. A separate hand-built Prolog system, translating the statutes into logic rules and cases into facts, is reported in the text (Section 3, not in the results table) as solving the task with 100% accuracy, serving as a topline rather than a baseline entry.",
+    "task_type": "entailment"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/SgfdDttt/sara",
+    "used_path": "repo/",
+    "notes": "Official repo (github.com/SgfdDttt/sara, linked from the paper) contains code/, dataset/, and exp/ directories with per-experiment scripts matching the paper's ablation grid (e.g. exp/bert_statutes_binary, exp/neural_word2vec_context_numerical), confirming the model/feature/input configurations reported in the headline results table."
+  },
+  "metrics": [
+    {
+      "name": "Entailment Accuracy",
+      "definition": "Accuracy (%) on the binary entailment test set (176 train / 100 test cases): fraction of cases where the model correctly predicts whether the statute entails the case's claim.",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "Numerical Accuracy",
+      "definition": "Percentage of numerical (tax-owed) test cases (80 train / 20 test) for which the relative error Delta(y,y_hat) = |y - y_hat| / max(0.1*y, 5000) is less than 1, i.e. the prediction does not constitute a substantial over- or understatement of tax. Reported with a 90% confidence interval as mean +/- margin.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Test set scores: entailment accuracy and numerical accuracy across BERT-based, feedforward, and baseline models",
+      "source_location": "Table 2 (tab:results)",
+      "columns": ["Model", "Features", "Inputs", "Entailment", "Numerical"],
+      "rows": [
+        {"Model": "Baseline", "Features": "-", "Inputs": "-", "Entailment": "50", "Numerical": "20 ± 15.8"},
+        {"Model": "BERT-based", "Features": "BERT", "Inputs": "question", "Entailment": "48", "Numerical": "20 ± 15.8"},
+        {"Model": "BERT-based", "Features": "BERT", "Inputs": "context", "Entailment": "55", "Numerical": "15 ± 14.1"},
+        {"Model": "BERT-based", "Features": "BERT", "Inputs": "statutes", "Entailment": "49", "Numerical": "5 ± 8.6"},
+        {"Model": "BERT-based", "Features": "BERT + unfreeze", "Inputs": "statutes", "Entailment": "53", "Numerical": "20 ± 15.8"},
+        {"Model": "BERT-based", "Features": "Legal BERT", "Inputs": "question", "Entailment": "48", "Numerical": "5 ± 8.6"},
+        {"Model": "BERT-based", "Features": "Legal BERT", "Inputs": "context", "Entailment": "49", "Numerical": "5 ± 8.6"},
+        {"Model": "BERT-based", "Features": "Legal BERT", "Inputs": "statutes", "Entailment": "48", "Numerical": "5 ± 8.6"},
+        {"Model": "BERT-based", "Features": "Legal BERT + unfreeze", "Inputs": "statutes", "Entailment": "49", "Numerical": "15 ± 14.1"},
+        {"Model": "feedforward neural", "Features": "tax vectors", "Inputs": "question", "Entailment": "54", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward neural", "Features": "tax vectors", "Inputs": "context", "Entailment": "49", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward neural", "Features": "tax vectors", "Inputs": "statutes", "Entailment": "50", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward neural", "Features": "word2vec", "Inputs": "question", "Entailment": "50", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward neural", "Features": "word2vec", "Inputs": "context", "Entailment": "50", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward neural", "Features": "word2vec", "Inputs": "statutes", "Entailment": "50", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward non-neural", "Features": "tax vectors", "Inputs": "question", "Entailment": "51", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward non-neural", "Features": "tax vectors", "Inputs": "context", "Entailment": "51", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward non-neural", "Features": "tax vectors", "Inputs": "statutes", "Entailment": "47", "Numerical": "25 ± 17.1"},
+        {"Model": "feedforward non-neural", "Features": "word2vec", "Inputs": "question", "Entailment": "52", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward non-neural", "Features": "word2vec", "Inputs": "context", "Entailment": "51", "Numerical": "20 ± 15.8"},
+        {"Model": "feedforward non-neural", "Features": "word2vec", "Inputs": "statutes", "Entailment": "53", "Numerical": "20 ± 15.8"}
+      ]
+    }
+  ],
+  "extraction_notes": "All rows copied verbatim from Table 2 (LaTeX label tab:results, 'Test set scores') in sample-sigconf.tex, which reports entailment accuracy (%) and numerical accuracy (% within threshold, with 90% CI margin) jointly for every model/feature/input configuration; this is the single headline results table (entailment and numerical are columns within it rather than separate tables, so flags.multi_task is false). The paper caption notes 'All confidence intervals for entailment round to 8.3%' (i.e. entailment accuracy figures should be read as X% ± 8.3, though only the point estimate is printed per cell). A hand-built Prolog system is reported in prose (Section 3, 'Prolog solver') as achieving 100% accuracy on the dataset by construction; it is not part of the Table 2 grid and was not scored under the same test protocol as the learned baselines, so it is described in task.methodology rather than added as a table row, per the instruction to copy only from the headline results table.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUAD — tau labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+  <div class="mainnav">
+    <a href="index.html">Datasets</a><a href="index.html">Tasks</a><a href="index.html">Leaderboards</a><a href="index.html">About</a>
+  </div>
+  <div class="right">
+    <button class="btn dark">GitHub</button>
+    <button class="icobtn" title="Search">⌕</button>
+    <button class="icobtn" title="Share">⤴</button>
+  </div>
+</div></nav>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <a class="crumb" href="index.html">← All datasets</a>
+      <h1>CUAD Benchmark<br>Leaderboard</h1>
+      <p class="desc">CUAD (Contract Understanding Atticus Dataset) asks models to identify, for each of 41 legally important label categories (e.g. Governing Law, Anti-Assignment, Renewal Term, Non-Disparagement), every clause in a contract that is relevant to that category. Models must output the start and end token positions of the relevant span(s), if any, similar in structure to extractive question-answering tasks such as SQuAD 2.0 that allow unanswerable questions. Each label category is posed as a &#x27;question&#x27; (with a short description) and the model must extract the contract text spans that answer it, or output no answer if none exists.</p>
+      <a class="seeex" href="#examples">See example tasks ↓</a>
+      <div class="metarow">
+        <span class="chip ok">Repo: official ✓</span>
+        <span class="chip">Task <b>extraction</b></span>
+        <span class="chip">Primary <b>AUPR</b></span>
+        <span class="chip">Models <b>10</b></span>
+        <span class="chip">Hendrycks et al. <b>2021</b></span>
+      </div>
+    </div>
+    <aside class="rel">
+      <div class="rh"><h3>Related Links</h3><span class="x">✕</span></div>
+      <div class="links">
+        <a class="pill" href="https://arxiv.org/abs/2103.06268"><span class="li"></span>CUAD paper (arXiv:2103.06268) <span class="ar">↗</span></a>
+        <a class="pill" href="https://github.com/TheAtticusProject/cuad"><span class="li"></span>TheAtticusProject/cuad <span class="ar">↗</span></a>
+      </div>
+    </aside>
+  </section>
+  <details class="disc" open>
+    <summary><h2>Background</h2><span class="x">✕</span></summary>
+    <div class="body"><p>Contract review -- reading contracts to find clauses that create rights, obligations, or risks -- consumes roughly half of many law firms&#x27; time and is billed at $500-$900/hour at large US firms, making it expensive for companies and largely inaccessible for small businesses and individuals, who often sign contracts without full review. Despite large pretrained Transformers surpassing humans on general benchmarks like SQuAD 2.0 and SuperGLUE, there was no public large-scale dataset to test whether such models could transfer to a highly specialized, expert domain like legal contract analysis. CUAD, created by The Atticus Project (a non-profit of legal experts), was built to fill this gap: to enable automation of the tedious &#x27;needle in a haystack&#x27; portion of contract review, to broaden access to legal support, and to serve as a benchmark for how well NLP models generalize to specialized domains.</p></div>
+  </details>
+  <details class="disc" open>
+    <summary><h2>Methodology</h2><span class="x">✕</span></summary>
+    <div class="body"><p>CUAD contains 510 contracts (9,283 pages) sourced from the SEC&#x27;s public EDGAR filings, spanning 25 different contract types, with more than 13,000 expert-verified clause annotations across 41 label categories (organized into general information, &#x27;restrictive covenants&#x27;, and &#x27;revenue risk&#x27; clauses). Annotations were produced by law student annotators who completed 70-100 hours of contract-review training (video instruction, live workshops with lawyers, quizzes) and followed over 100 pages of annotation standards; each annotation was independently checked by three additional annotators for consistency, giving the dataset an estimated creation cost above $2 million. The task is framed as extractive QA: for each contract and label category, a QuestionAnswering-style model (fine-tuned with a sliding window over the document) predicts start/end token spans that should be highlighted, with training/test contracts split 80/20. Because over 99% of sliding-window features contain no relevant span, training downweights empty-span features to rebalance positive/negative examples. Predicted spans are matched to ground-truth spans using the Jaccard similarity coefficient over word sets (lowercased, punctuation removed), with a match threshold of Jaccard &gt;= 0.5. Using each prediction&#x27;s confidence score, a precision-recall curve is swept across confidence thresholds; the Area Under the Precision-Recall curve (AUPR) summarizes performance across thresholds, and Precision @ 80% Recall / Precision @ 90% Recall report precision at fixed recall operating points (recall is emphasized as more important than precision for the &#x27;needle in a haystack&#x27; use case). Models were selected via grid search over learning rate and epoch count, choosing the checkpoint with highest AUPR on a held-out validation set.</p></div>
+  </details>
+  <div class="callout">
+    <span class="lbl">CUAD</span>
+    <p><b>RoBERTa-large</b> scores the highest on CUAD with a AUPR of <span class="sc">48.2</span>, followed by <b>DeBERTa-xlarge</b> with <span class="sc">47.8</span>, and <b>RoBERTa-base + Contracts Pretraining</b> with <span class="sc">45.2</span>.</p>
+  </div>
+  <div class="main">
+    <nav class="side" id="side">
+      <a href="#score" data-t="score"><span class="sq"></span>Score</a>
+      <a href="#cost"><span class="sq"></span>Cost</a>
+      <a href="#tokens"><span class="sq"></span>Token Usage</a>
+      <a href="#speed"><span class="sq"></span>Speed</a>
+      <a href="#turns"><span class="sq"></span>Turns</a>
+      <a href="#release"><span class="sq"></span>Score vs. Release Date</a>
+      <a href="#examples"><span class="sq"></span>Example Tasks</a>
+    </nav>
+    <div>
+      <section class="section" id="score">
+        <div class="sec-title"><span class="sq"></span><h2>Score</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score"><button data-metric="AUPR" aria-selected="true">AUPR</button><button data-metric="Precision@80%Recall" aria-selected="false">Precision@80%Recall</button><button data-metric="Precision@90%Recall" aria-selected="false">Precision@90%Recall</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score">CUAD: AUPR</div>
+                <div class="cs">reproduced verbatim from Table 4 (Section 4.2, Results)</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">10 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score"></div>
+              <div class="xaxis" id="xaxis-score"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">AUPR</th><th class="n">Precision@80%Recall</th><th class="n">Precision@90%Recall</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>BERT-base</td><td class="n">32.4</td><td class="n">8.2</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>BERT-large</td><td class="n">32.3</td><td class="n">7.6</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>ALBERT-base</td><td class="n">35.3</td><td class="n">11.1</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>ALBERT-large</td><td class="n">34.9</td><td class="n">20.9</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>ALBERT-xlarge</td><td class="n">37.8</td><td class="n">20.5</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>ALBERT-xxlarge</td><td class="n">38.4</td><td class="n">31.0</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>RoBERTa-base</td><td class="n">42.6</td><td class="n">31.1</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>RoBERTa-base + Contracts Pretraining</td><td class="n">45.2</td><td class="n">34.1</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>RoBERTa-large</td><td class="n">48.2</td><td class="n">38.1</td><td class="n">0.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>DeBERTa-xlarge</td><td class="n">47.8</td><td class="n">44.0</td><td class="n">17.8</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="section" id="cost" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Cost</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Cost per Task — not yet measured</h3>
+          <p>An Artificial-Analysis-style efficiency metric. tau labs reproduces only what each paper reports; inference-cost views are placeholders until measured.</p></div></div>
+      </section>
+      <section class="section" id="tokens" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Token Usage</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Output Tokens — not yet measured</h3>
+          <p>Output tokens per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="speed" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Speed</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Time per Task — not yet measured</h3>
+          <p>Wall-clock time per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="turns" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Turns</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Average Turns — not applicable</h3>
+          <p>These benchmarks are single-shot evaluations, so agent turns generally don't apply; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="release" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Score vs. Release Date</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Score vs. Release Date</h3>
+          <p>Scatter of score against model release date. Placeholder — release dates not yet wired in.</p><div class="scatter-ph"></div></div></div>
+      </section>
+      <section class="section" id="examples" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Example Tasks</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Example Tasks &amp; Submissions</h3>
+          <p>Worked task instances and per-model submissions. Placeholder — tau labs does not fabricate examples; real instances live in the dataset's repo.</p></div></div>
+      </section>
+    </div>
+  </div>
+  <section style="margin-top:56px">
+    <div class="sec-title"><span class="sq"></span><h2 class="serif" style="font-size:26px">Explore other datasets</h2></div>
+    <div class="explore">
+      <a class="xcard" href="billsum.html"><div class="xt">BillSum</div><div class="xd">Extractive summarization benchmark for US Congressional and California state bills, evaluated with ROUGE.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="casehold.html"><div class="xt">CaseHOLD</div><div class="xd">A 53,000+ example multiple-choice legal QA dataset that asks a model to pick the correct holding statement for a citing case-law passage.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="unfair-tos-claudette.html"><div class="xt">CLAUDETTE (Unfair-ToS)</div><div class="xd">Detect potentially unfair clauses in online Terms of Service contracts, sentence by sentence.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="clerc.html"><div class="xt">CLERC</div><div class="xd">A large-scale legal case law dataset for benchmarking long-context citation retrieval and retrieval-augmented legal analysis generation.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="contractnli.html"><div class="xt">ContractNLI</div><div class="xd">A document-level NLI dataset over 607 non-disclosure agreements, where a system must classify each of 17 fixed hypotheses as Entailment, Contradiction, or NotMentioned and identify the supporting evidence spans in the contract.</div><div class="xm">entailment</div></a>
+      <a class="xcard" href="eur-lex-sum.html"><div class="xt">EUR-Lex-Sum</div><div class="xd">Multi- and cross-lingual long-form summarization of EU legal acts, with manually curated summaries in up to 24 official European languages.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="ledgar.html"><div class="xt">LEDGAR</div><div class="xd">Multilabel classification of individual contract provisions (clauses) into legal topic labels extracted from SEC EDGAR Exhibit-10 filings.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="legalbench.html"><div class="xt">LegalBench</div><div class="xd">A collaboratively built benchmark of 162 legal reasoning tasks spanning six types of legal reasoning (issue-spotting, rule-recall, rule-application, rule-conclusion, interpretation, rhetorical-understanding), used to evaluate 20 LLMs.</div><div class="xm">multi-task</div></a>
+      <a class="xcard" href="legalbench-rag.html"><div class="xt">LegalBench-RAG</div><div class="xd">Retrieval-only benchmark that scores RAG pipelines on pulling the exact minimal text snippets needed to answer legal questions from four legal corpora.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="maud.html"><div class="xt">MAUD</div><div class="xd">Multiple-choice reading comprehension over merger agreement excerpts, requiring models to pick the correct deal-point answer from expert-defined options across 92 M&amp;A legal questions.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="multi-lexsum.html"><div class="xt">Multi-LexSum</div><div class="xd">Multi-document summarization of civil rights lawsuit case files into expert-written summaries at three granularities (long, short, tiny).</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="privacyqa.html"><div class="xt">PrivacyQA</div><div class="xd">Identify which sentences in a mobile app privacy policy answer a user&#x27;s question about that policy.</div><div class="xm">qa</div></a>
+      <a class="xcard" href="sara.html"><div class="xt">SARA</div><div class="xd">Statutory reasoning over US tax-code sections, testing binary entailment and numeric tax computation.</div><div class="xm">entailment</div></a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div class="bc"><a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+      <p>Faithful, paper-sourced leaderboards for legal-NLP benchmarks. Numbers reproduced from each paper's main table — never recomputed.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="index.html">All datasets</a></li><li><a href="index.html">Task types</a></li><li><a href="index.html">Leaderboards</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="index.html">Methodology</a></li><li><a href="index.html">Data sources</a></li><li><a href="index.html">Contributing</a></li></ul></div>
+    <div><h4>Connect</h4><ul><li><a href="index.html">GitHub</a></li><li><a href="index.html">arXiv sources</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 tau labs. Scores reproduced from source papers.</span><span>Terms · Privacy</span></div>
+</div></footer>
+<div id="fab"><button id="theme" title="Toggle light/dark">◐</button></div>
+<script id="page-data" type="application/json">{"title": "CUAD", "sections": [{"id": "score", "defaultMetric": "AUPR", "metrics": [{"key": "AUPR", "name": "AUPR", "dec": 1, "hib": true}, {"key": "Precision@80%Recall", "name": "Precision@80%Recall", "dec": 1, "hib": true}, {"key": "Precision@90%Recall", "name": "Precision@90%Recall", "dec": 1, "hib": true}], "rows": [{"model": "BERT-base", "color": "var(--clay)", "tag": "B", "vals": {"AUPR": 32.4, "Precision@80%Recall": 8.2, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "32.4", "Precision@80%Recall": "8.2", "Precision@90%Recall": "0.0"}}, {"model": "BERT-large", "color": "var(--violet)", "tag": "B", "vals": {"AUPR": 32.3, "Precision@80%Recall": 7.6, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "32.3", "Precision@80%Recall": "7.6", "Precision@90%Recall": "0.0"}}, {"model": "ALBERT-base", "color": "var(--ggreen)", "tag": "A", "vals": {"AUPR": 35.3, "Precision@80%Recall": 11.1, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "35.3", "Precision@80%Recall": "11.1", "Precision@90%Recall": "0.0"}}, {"model": "ALBERT-large", "color": "var(--blue)", "tag": "A", "vals": {"AUPR": 34.9, "Precision@80%Recall": 20.9, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "34.9", "Precision@80%Recall": "20.9", "Precision@90%Recall": "0.0"}}, {"model": "ALBERT-xlarge", "color": "var(--pink)", "tag": "A", "vals": {"AUPR": 37.8, "Precision@80%Recall": 20.5, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "37.8", "Precision@80%Recall": "20.5", "Precision@90%Recall": "0.0"}}, {"model": "ALBERT-xxlarge", "color": "var(--orange)", "tag": "A", "vals": {"AUPR": 38.4, "Precision@80%Recall": 31.0, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "38.4", "Precision@80%Recall": "31.0", "Precision@90%Recall": "0.0"}}, {"model": "RoBERTa-base", "color": "var(--lime)", "tag": "R", "vals": {"AUPR": 42.6, "Precision@80%Recall": 31.1, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "42.6", "Precision@80%Recall": "31.1", "Precision@90%Recall": "0.0"}}, {"model": "RoBERTa-base + Contracts Pretraining", "color": "var(--black)", "tag": "R", "vals": {"AUPR": 45.2, "Precision@80%Recall": 34.1, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "45.2", "Precision@80%Recall": "34.1", "Precision@90%Recall": "0.0"}}, {"model": "RoBERTa-large", "color": "var(--clay)", "tag": "R", "vals": {"AUPR": 48.2, "Precision@80%Recall": 38.1, "Precision@90%Recall": 0.0}, "raw": {"AUPR": "48.2", "Precision@80%Recall": "38.1", "Precision@90%Recall": "0.0"}}, {"model": "DeBERTa-xlarge", "color": "var(--violet)", "tag": "D", "vals": {"AUPR": 47.8, "Precision@80%Recall": 44.0, "Precision@90%Recall": 17.8}, "raw": {"AUPR": "47.8", "Precision@80%Recall": "44.0", "Precision@90%Recall": "17.8"}}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('page-data').textContent);
+const $=s=>document.querySelector(s);
+function fmt(v,d){return v==null?'—':Number(v).toFixed(d);}
+function drawSection(sec, metricKey){
+  const m = sec.metrics.find(x=>x.key===metricKey) || sec.metrics[0];
+  const rows = sec.rows.filter(r=>r.vals[m.key]!=null).slice()
+      .sort((a,b)=> m.hib ? b.vals[m.key]-a.vals[m.key] : a.vals[m.key]-b.vals[m.key]);
+  const max = Math.max(...rows.map(r=>Math.abs(r.vals[m.key])), 1e-9);
+  const ct = document.getElementById('ct-'+sec.id);
+  if(ct) ct.textContent = DATA.title+': '+m.name;
+  const gl=[0,25,50,75,100].map(p=>`<div class="gl" style="bottom:${p}%"></div>`).join("");
+  document.getElementById('vchart-'+sec.id).innerHTML = gl + rows.map(r=>`
+    <div class="vbar"><span class="v num">${(r.raw&&r.raw[m.key])||fmt(r.vals[m.key],m.dec)}</span>
+      <div class="col" style="height:${(Math.abs(r.vals[m.key])/max*100).toFixed(1)}%;background:${r.color}"></div></div>`).join("");
+  document.getElementById('xaxis-'+sec.id).innerHTML = rows.map(r=>`
+    <div class="xt"><span class="plogo" style="background:${r.color}">${r.tag}</span><span class="lb">${r.model}</span></div>`).join("");
+}
+DATA.sections.forEach(sec=>{
+  drawSection(sec, sec.defaultMetric);
+  const seg = document.querySelector('[data-seg="'+sec.id+'"]');
+  if(seg) seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    [...seg.children].forEach(x=>x.setAttribute('aria-selected', x===b));
+    drawSection(sec, b.dataset.metric);});
+});
+// scroll-spy
+const links=[...document.querySelectorAll('.side a')];
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+// theme
+$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');
+  const mq=matchMedia('(prefers-color-scheme:dark)').matches;
+  document.documentElement.setAttribute('data-theme', cur?(cur==='dark'?'light':'dark'):(mq?'light':'dark'));};
+</script>
+</body>
+</html>

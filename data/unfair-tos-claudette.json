@@ -1,0 +1,83 @@
+{
+  "slug": "unfair-tos-claudette",
+  "title": "CLAUDETTE (Unfair-ToS)",
+  "paper": {
+    "arxiv_id": "1805.01217",
+    "title": "CLAUDETTE: an Automated Detector of Potentially Unfair Clauses in Online Terms of Service",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1805.01217",
+    "authors_short": "Lippi et al."
+  },
+  "task": {
+    "one_liner": "Detect potentially unfair clauses in online Terms of Service contracts, sentence by sentence.",
+    "description": "Given a Terms of Service document segmented into sentences, predict for each sentence whether it contains a potentially unfair clause (binary detection task), and additionally classify detected unfair clauses into one of eight unfairness categories (arbitration, unilateral change, content removal, jurisdiction, choice of law, limitation of liability, unilateral termination, contract by using).",
+    "background": "Standard-form online Terms of Service are typically long, written in specialized legal language, and rarely read by consumers, yet they can contain clauses that EU consumer-protection law (Directive 93/13/EEC) would deem unfair. CLAUDETTE was built to automatically flag such clauses, providing a tool to help consumers, consumer associations, and regulators identify potentially unfair contractual terms without having to read entire contracts manually.",
+    "methodology": "The authors built and manually annotated a corpus of 50 Terms of Service documents from major online platforms (e.g. Amazon, Facebook, Google, Dropbox, Airbnb, Twitter, Netflix, Spotify, etc.), tagging clauses in XML with one of 8 unfairness categories and a fairness level (clearly fair / potentially unfair / clearly unfair). After sentence segmentation, tokenization and parsing (Stanford CoreNLP) and discarding fragments shorter than 5 words, the corpus yielded 9,414 sentences (11.0% positive) used for the detection-task experiments (12,011 sentences / 8.6% positive is reported as the overall corpus statistic before this filtering). Models were evaluated with a leave-one-document-out (LOO) procedure: each document is held out as test set in turn, with the rest split into training (4/5) and validation (1/5) for hyper-parameter selection. Precision, recall and F1 were computed per document and macro-averaged. Compared systems for the detection task: a single SVM with bag-of-words features (C1), a combined ensemble of 8 per-category SVMs (C2), an SVM with Tree Kernels (C3), a CNN (C4), an LSTM (C5), a single SVM-HMM performing collective (sequence) classification (C6), a combined ensemble of 8 per-category SVM-HMMs (C7), and a final ensemble/voting combination of C1+C2+C3+C6+C7 (C8), plus Random and Always-Positive baselines. A second experiment trains 8 separate SVM classifiers (one per unfairness category, trained only on unfair clauses) for category classification, evaluated with micro-averaged precision/recall/F1 per tag.",
+    "task_type": "classification"
+  },
+  "repo": {
+    "status": "none",
+    "url": null,
+    "used_path": null,
+    "notes": "No official public code repository for the original CLAUDETTE paper (Lippi et al. 2018/2019) was found; the tool is hosted as a web demo at claudette.eui.eu. The local data/ folder in this project actually contains LexGLUE datasets (case_hold, ecthr, eurlex, ledgar, etc.) and is unrelated to CLAUDETTE's original code/data, so it was not used."
+  },
+  "metrics": [
+    {
+      "name": "Precision",
+      "definition": "Fraction of sentences predicted as containing a potentially unfair clause that are actually labeled positive, macro-averaged over documents (LOO procedure).",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Recall",
+      "definition": "Fraction of actually positive (potentially unfair) sentences that are correctly detected, macro-averaged over documents (LOO procedure).",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "F1",
+      "definition": "Harmonic mean of precision and recall (F1 = 2PR/(P+R)), macro-averaged over documents (LOO procedure). This is the metric the paper uses to rank the detection-task systems (e.g. the ensemble C8 is highlighted as the best performer by F1).",
+      "primary": true,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Unfair clause detection (leave-one-document-out)",
+      "source_location": "Table 4 (results.tex, tab:results_comparison)",
+      "columns": ["Model", "Classifier", "P", "R", "F1"],
+      "rows": [
+        {"Model": "SVM -- Single Model", "Classifier": "C1", "P": "0.729", "R": "0.830", "F1": "0.769"},
+        {"Model": "SVM -- Combined Model", "Classifier": "C2", "P": "0.806", "R": "0.779", "F1": "0.784"},
+        {"Model": "Tree Kernels", "Classifier": "C3", "P": "0.777", "R": "0.718", "F1": "0.739"},
+        {"Model": "Convolutional Neural Networks", "Classifier": "C4", "P": "0.729", "R": "0.739", "F1": "0.722"},
+        {"Model": "Long Short-Term Memory Networks", "Classifier": "C5", "P": "0.696", "R": "0.723", "F1": "0.698"},
+        {"Model": "SVM-HMM -- Single Model", "Classifier": "C6", "P": "0.759", "R": "0.778", "F1": "0.758"},
+        {"Model": "SVM-HMM -- Combined Model", "Classifier": "C7", "P": "0.848", "R": "0.720", "F1": "0.772"},
+        {"Model": "Ensemble (C1+C2+C3+C6+C7)", "Classifier": "C8", "P": "0.828", "R": "0.798", "F1": "0.806"},
+        {"Model": "Random Baseline", "Classifier": "", "P": "0.125", "R": "0.125", "F1": "0.125"},
+        {"Model": "Always Positive Baseline", "Classifier": "", "P": "0.123", "R": "1.000", "F1": "0.217"}
+      ]
+    },
+    {
+      "label": "Unfairness category classification (micro-averaged, per tag)",
+      "source_location": "Table 5 (results.tex, tab:tag_details)",
+      "columns": ["Model", "Precision", "Recall", "F1"],
+      "rows": [
+        {"Model": "Arbitration", "Precision": "0.832", "Recall": "0.814", "F1": "0.823"},
+        {"Model": "Unilateral change", "Precision": "0.832", "Recall": "0.814", "F1": "0.823"},
+        {"Model": "Content removal", "Precision": "0.713", "Recall": "0.780", "F1": "0.745"},
+        {"Model": "Jurisdiction", "Precision": "1.000", "Recall": "0.941", "F1": "0.970"},
+        {"Model": "Choice of law", "Precision": "0.984", "Recall": "0.886", "F1": "0.932"},
+        {"Model": "Limitation of liability", "Precision": "0.961", "Recall": "0.905", "F1": "0.932"},
+        {"Model": "Unilateral termination", "Precision": "0.786", "Recall": "0.932", "F1": "0.853"},
+        {"Model": "Contract by using", "Precision": "0.949", "Recall": "0.957", "F1": "0.953"}
+      ]
+    }
+  ],
+  "extraction_notes": "Numbers copied verbatim from results.tex Table 4 (tab:results_comparison, unfair clause detection, LOO, macro-averaged P/R/F1) and Table 5 (tab:tag_details, per-category unfairness classification, micro-averaged P/R/F1). These are the ORIGINAL Lippi et al. CLAUDETTE paper (arXiv:1805.01217) results, NOT the later LexGLUE 'Unfair-ToS' benchmark numbers (which use a different corpus split and different reported metrics). The local data/ folder at /home/tau/projects/dataset-pages/unfair-tos-claudette/data actually contains LexGLUE datasets (case_hold, ecthr, eurlex, ledgar, etc.) unrelated to CLAUDETTE and was NOT used as the repo. Primary metric chosen as F1 (macro-averaged, detection table) since the paper explicitly ranks/discusses systems by F1 (e.g. 'the best classifier in terms of F1... the ensemble method achieves an F1 of around 81%'). Table 5 is a secondary/supporting table (category classification) included for completeness, not the headline detection table.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": true
+  }
+}

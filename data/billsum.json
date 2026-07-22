@@ -1,0 +1,79 @@
+{
+  "slug": "billsum",
+  "title": "BillSum",
+  "paper": {
+    "arxiv_id": "1910.00523",
+    "title": "BillSum: A Corpus for Automatic Summarization of US Legislation",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1910.00523",
+    "authors_short": "Kornilova & Eidelman"
+  },
+  "task": {
+    "one_liner": "Extractive summarization benchmark for US Congressional and California state bills, evaluated with ROUGE.",
+    "description": "BillSum is a dataset for automatic summarization of US legislation. It pairs the full text of Congressional and California state bills with human-written reference summaries and is used to benchmark extractive summarization systems that score and select sentences to form a summary under a character-length budget.",
+    "background": "Every year the US Congress introduces over 10,000 bills, and state legislatures introduce tens of thousands more. These documents are long, technical, and hard for citizens, lawyers, and policymakers to digest quickly. While the US Congress publishes human-written summaries via the Congressional Research Service (CRS), most state and local legislatures do not produce similar summaries. Automatic summarization had previously been studied for news, emails, scientific papers, and court proceedings, but not for legislative text. BillSum was introduced to fill this gap: it is the first corpus designed specifically for summarization of legislation, with the explicit goal of enabling models trained on US Congressional bills (which have reference summaries) to transfer to state legislatures such as California that otherwise lack human-written summaries.",
+    "methodology": "The corpus contains 22,218 US Congressional bills (18,949 train / 3,269 test) from the 103rd-115th sessions of Congress (1993-2018), collected via the GPO Govinfo service, plus a separate out-of-distribution test set of 1,237 California bills (2015-2016 session) scraped from the California legislature's website with summaries written by California's Legislative Counsel. The corpus is restricted to mid-length bills (5,000-20,000 characters) to avoid trivial short bills and multi-document-like very long bills, and near-duplicate bills (>96% cosine similarity) were removed to prevent train/test leakage. Reference summaries are capped at 2000 characters. For benchmarking, the summarization task is framed as supervised sentence extraction: each sentence is given a binary label based on whether its ROUGE-2 precision against the reference summary exceeds 0.1. Two scoring models are trained -- a Document Context (DOC) model (random forest over positional and TF-IDF features) and a Summary Language Model (SUM, a BERT-Large model further pretrained on bill text and fine-tuned for binary sentence classification) -- plus a DOC+SUM ensemble that averages their probabilities. Final summaries are constructed from sentence scores using Maximal Marginal Relevance (MMR) selection up to the 2000-character limit. These are compared against unsupervised baselines (SumBasic, LSA, TextRank) and an Oracle upper bound that uses the true ROUGE-2 precision scores with MMR selection. Systems trained on US bills are evaluated both on the US test set and, without retraining, on the California test set to measure cross-jurisdiction transfer. Evaluation uses ROUGE (unigram/bigram/longest-common-subsequence overlap) between generated and reference summaries; the paper reports ROUGE F-scores as the headline metric, with precision/recall variants given in an appendix.",
+    "task_type": "summarization"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/FiscalNote/BillSum",
+    "used_path": "repo/",
+    "notes": "Official repository from the paper's authors (FiscalNote Research), linked directly from the paper abstract. Cloned shallow into billsum/repo. It contains data-processing/documentation utilities and scoring code (billsum/utils/compute_rouge_from_texts.py, billsum/classifiers/classifier_scorer.py, PrintFinalScores.ipynb) rather than full model training code. compute_rouge_from_texts.py confirms scoring is done with the Python `rouge` package, computing rouge-1/rouge-2/rouge-l and using the F-measure ('f') as the reported statistic, consistent with the paper's stated use of ROUGE F-scores as the headline metric (the paper's footnote also cites https://github.com/pcyin/PyRouge as the ROUGE implementation used for the reported results). No experiments were re-run; code was read only to confirm metric definitions."
+  },
+  "metrics": [
+    {
+      "name": "ROUGE-1",
+      "definition": "ROUGE-1 F-score: harmonic mean of unigram-overlap precision and recall between the generated summary and the human-written reference summary. Reported as a percentage.",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "ROUGE-2",
+      "definition": "ROUGE-2 F-score: harmonic mean of bigram-overlap precision and recall between the generated summary and the reference summary. Reported as a percentage.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "ROUGE-L",
+      "definition": "ROUGE-L F-score: harmonic mean of precision and recall based on the longest common subsequence between the generated summary and the reference summary. Reported as a percentage.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Congressional (US) Bills",
+      "source_location": "Table 2(a) 'ROUGE F-scores (%) of different methods', main body, Section 5 Results",
+      "columns": ["Model", "ROUGE-1", "ROUGE-2", "ROUGE-L"],
+      "rows": [
+        {"Model": "Oracle", "ROUGE-1": 45.11, "ROUGE-2": 28.74, "ROUGE-L": 37.38},
+        {"Model": "SumBasic", "ROUGE-1": 30.74, "ROUGE-2": 14.16, "ROUGE-L": 23.92},
+        {"Model": "LSA", "ROUGE-1": 32.64, "ROUGE-2": 15.69, "ROUGE-L": 26.26},
+        {"Model": "TextRank", "ROUGE-1": 34.35, "ROUGE-2": 17.77, "ROUGE-L": 27.80},
+        {"Model": "DOC", "ROUGE-1": 38.51, "ROUGE-2": 21.38, "ROUGE-L": 31.49},
+        {"Model": "SUM", "ROUGE-1": 40.69, "ROUGE-2": 23.88, "ROUGE-L": 33.65},
+        {"Model": "DOC + SUM", "ROUGE-1": 40.80, "ROUGE-2": 23.83, "ROUGE-L": 33.73}
+      ]
+    },
+    {
+      "label": "California (CA) Bills",
+      "source_location": "Table 2(b) 'ROUGE F-scores (%) of different methods', main body, Section 5 Results",
+      "columns": ["Model", "ROUGE-1", "ROUGE-2", "ROUGE-L"],
+      "rows": [
+        {"Model": "Oracle", "ROUGE-1": 48.61, "ROUGE-2": 32.83, "ROUGE-L": 41.94},
+        {"Model": "SumBasic", "ROUGE-1": 35.47, "ROUGE-2": 16.18, "ROUGE-L": 29.98},
+        {"Model": "LSA", "ROUGE-1": 35.06, "ROUGE-2": 16.34, "ROUGE-L": 29.93},
+        {"Model": "TextRank", "ROUGE-1": 35.81, "ROUGE-2": 18.10, "ROUGE-L": 29.97},
+        {"Model": "DOC", "ROUGE-1": 38.35, "ROUGE-2": 19.76, "ROUGE-L": 32.80},
+        {"Model": "SUM", "ROUGE-1": 38.90, "ROUGE-2": 20.79, "ROUGE-L": 33.20},
+        {"Model": "DOC + SUM", "ROUGE-1": 39.65, "ROUGE-2": 21.14, "ROUGE-L": 34.05}
+      ]
+    }
+  ],
+  "extraction_notes": "Values taken verbatim from Table 2 (labeled 'tab:res', subcaptions 'Congressional Bills' and 'CA Bills') in the main body of the paper (Section 5, Results), which reports ROUGE F-scores as percentages. This is the paper's headline results table; the paper explicitly states 'The Rouge F-Score is used because it considers both the completeness and conciseness of the summary method,' and notes that precision/recall variants are given in the supplemental material (Appendix Tables 4 and 5, tab:rouge and tab:rougeca) -- those appendix P/R tables were intentionally excluded per task instructions to focus on the main-body F-score table. ROUGE-1 was chosen as the single primary metric since it is listed first in both tables and is the most commonly cited overall summary-quality figure for this benchmark; ROUGE-2 and ROUGE-L are equally central to the paper's analysis but are marked non-primary per the one-primary-metric constraint. 'Oracle' is an upper-bound reference method (uses ground-truth ROUGE-2 precision for sentence selection), not a trainable baseline, but is included as it appears as a row in the paper's own table.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}

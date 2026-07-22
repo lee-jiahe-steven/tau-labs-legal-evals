@@ -1,0 +1,93 @@
+{
+  "slug": "eur-lex-sum",
+  "title": "EUR-Lex-Sum",
+  "paper": {
+    "arxiv_id": "2210.13448",
+    "title": "EUR-Lex-Sum: A Multi- and Cross-lingual Dataset for Long-form Summarization in the Legal Domain",
+    "year": 2022,
+    "url": "https://aclanthology.org/2022.emnlp-main.519/",
+    "authors_short": "Aumiller et al."
+  },
+  "task": {
+    "one_liner": "Multi- and cross-lingual long-form summarization of EU legal acts, with manually curated summaries in up to 24 official European languages.",
+    "description": "EUR-Lex-Sum pairs full-text EU legal acts scraped from the EUR-Lex platform with their manually curated, professionally written summaries. Each legal act is available in a subset of the 24 official EU languages, and 375 legal acts are cross-lingually aligned across all 24 languages, enabling monolingual, multilingual, and cross-lingual summarization research on very long documents.",
+    "background": "Existing summarization datasets are dominated by short, overexposed domains such as news articles and Wikipedia-style text, and are primarily monolingual, which introduces biases (e.g., lead bias, short input/output lengths) and offers limited support for cross-lingual or domain-specific (e.g., legal) research. EUR-Lex-Sum was created to fill this gap with a genuinely multilingual, long-form, and manually aligned legal-domain summarization resource.",
+    "methodology": "Legal acts and their official manually curated summaries were scraped from the EUR-Lex platform and paragraph-aligned across languages. The dataset yields up to 1,500 document/summary pairs per language, including 375 legal acts with summaries available in all 24 languages. Baselines are evaluated with ROUGE (Lin, 2004) F1 scores (via the rouge_score/BootstrapAggregator implementation, stemming disabled) computed on validation and test splits. Zero-shot extractive baselines use a modified LexRank variant with multilingual sentence-transformer embeddings operating on paragraph-level chunks, with target summary length set via the average paragraph-level compression ratio observed on the language's training set. A cross-lingual (translate-then-summarize) baseline pipeline using OPUS-MT is also evaluated for the English-Spanish setting.",
+    "task_type": "summarization"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/achouhan93/eur-lex-sum",
+    "used_path": "data/",
+    "notes": "Local checkout confirmed as the official repo via data/.git/config (remote origin: https://github.com/achouhan93/eur-lex-sum). Contains Scraping/ (data acquisition), Baselines/ (LexRank extractive and cross-lingual baseline code, ROUGE scoring via compute_rouge_scores.py using rouge_score.rouge_scorer), and Analysis/."
+  },
+  "metrics": [
+    {
+      "name": "ROUGE-1",
+      "definition": "Unigram overlap F1 score between generated and reference summary, computed with the rouge_score library (stemming disabled), reported as percentage.",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "ROUGE-2",
+      "definition": "Bigram overlap F1 score between generated and reference summary, computed with the rouge_score library (stemming disabled), reported as percentage.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "ROUGE-L",
+      "definition": "Longest common subsequence-based F1 score between generated and reference summary, computed with the rouge_score library (stemming disabled), reported as percentage.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Zero-shot extractive summarization baseline (modified LexRank), per language",
+      "source_location": "Table 3",
+      "columns": ["Model", "Val R-1", "Val R-2", "Val R-L", "Test R-1", "Test R-2", "Test R-L"],
+      "rows": [
+        {"Model": "English", "Val R-1": "25.99", "Val R-2": "13.34", "Val R-L": "13.30", "Test R-1": "26.68", "Test R-2": "13.65", "Test R-L": "13.58"},
+        {"Model": "French", "Val R-1": "32.18", "Val R-2": "18.03", "Val R-L": "15.15", "Test R-1": "32.35", "Test R-2": "18.00", "Test R-L": "15.16"},
+        {"Model": "German", "Val R-1": "26.00", "Val R-2": "13.12", "Val R-L": "12.24", "Test R-1": "26.72", "Test R-2": "13.75", "Test R-L": "12.56"},
+        {"Model": "Spanish", "Val R-1": "27.04", "Val R-2": "16.43", "Val R-L": "14.75", "Test R-1": "28.34", "Test R-2": "17.12", "Test R-L": "15.23"},
+        {"Model": "Italian", "Val R-1": "27.29", "Val R-2": "14.01", "Val R-L": "12.63", "Test R-1": "28.57", "Test R-2": "14.24", "Test R-L": "12.90"},
+        {"Model": "Portuguese", "Val R-1": "30.12", "Val R-2": "17.17", "Val R-L": "15.08", "Test R-1": "30.67", "Test R-2": "17.20", "Test R-L": "15.20"},
+        {"Model": "Dutch", "Val R-1": "29.07", "Val R-2": "14.92", "Val R-L": "14.66", "Test R-1": "29.62", "Test R-2": "14.76", "Test R-L": "14.73"},
+        {"Model": "Danish", "Val R-1": "28.78", "Val R-2": "13.90", "Val R-L": "13.14", "Test R-1": "29.22", "Test R-2": "13.86", "Test R-L": "13.19"},
+        {"Model": "Greek", "Val R-1": "24.42", "Val R-2": "9.77", "Val R-L": "15.46", "Test R-1": "24.79", "Test R-2": "9.45", "Test R-L": "15.46"},
+        {"Model": "Finnish", "Val R-1": "26.40", "Val R-2": "11.88", "Val R-L": "11.87", "Test R-1": "26.49", "Test R-2": "11.68", "Test R-L": "11.80"},
+        {"Model": "Swedish", "Val R-1": "30.25", "Val R-2": "15.40", "Val R-L": "14.27", "Test R-1": "30.67", "Test R-2": "15.47", "Test R-L": "14.35"},
+        {"Model": "Romanian", "Val R-1": "35.69", "Val R-2": "16.08", "Val R-L": "14.90", "Test R-1": "34.75", "Test R-2": "15.16", "Test R-L": "14.59"},
+        {"Model": "Hungarian", "Val R-1": "33.71", "Val R-2": "19.53", "Val R-L": "15.49", "Test R-1": "34.55", "Test R-2": "19.69", "Test R-L": "15.64"},
+        {"Model": "Czech", "Val R-1": "30.96", "Val R-2": "16.65", "Val R-L": "14.16", "Test R-1": "31.86", "Test R-2": "16.76", "Test R-L": "14.32"},
+        {"Model": "Polish", "Val R-1": "28.47", "Val R-2": "14.42", "Val R-L": "12.68", "Test R-1": "28.88", "Test R-2": "14.42", "Test R-L": "12.73"},
+        {"Model": "Bulgarian", "Val R-1": "26.36", "Val R-2": "9.15", "Val R-L": "16.54", "Test R-1": "25.58", "Test R-2": "8.40", "Test R-L": "16.13"},
+        {"Model": "Latvian", "Val R-1": "31.24", "Val R-2": "15.55", "Val R-L": "12.99", "Test R-1": "31.73", "Test R-2": "15.77", "Test R-L": "13.15"},
+        {"Model": "Slovene", "Val R-1": "26.75", "Val R-2": "12.25", "Val R-L": "11.64", "Test R-1": "27.19", "Test R-2": "12.34", "Test R-L": "11.79"},
+        {"Model": "Estonian", "Val R-1": "26.33", "Val R-2": "11.64", "Val R-L": "11.84", "Test R-1": "26.39", "Test R-2": "11.41", "Test R-L": "11.66"},
+        {"Model": "Lithuanian", "Val R-1": "26.79", "Val R-2": "12.43", "Val R-L": "11.44", "Test R-1": "26.76", "Test R-2": "12.45", "Test R-L": "11.59"},
+        {"Model": "Slovak", "Val R-1": "30.30", "Val R-2": "15.04", "Val R-L": "13.14", "Test R-1": "30.65", "Test R-2": "14.94", "Test R-L": "13.14"},
+        {"Model": "Maltese", "Val R-1": "29.71", "Val R-2": "14.55", "Val R-L": "12.73", "Test R-1": "30.51", "Test R-2": "14.62", "Test R-L": "12.86"},
+        {"Model": "Croatian", "Val R-1": "33.50", "Val R-2": "13.46", "Val R-L": "13.50", "Test R-1": "32.64", "Test R-2": "12.76", "Test R-L": "13.29"},
+        {"Model": "Irish", "Val R-1": "43.66", "Val R-2": "18.72", "Val R-L": "15.86", "Test R-1": "41.93", "Test R-2": "17.16", "Test R-L": "15.25"}
+      ]
+    },
+    {
+      "label": "Cross-lingual summarization setup for English-Spanish (Spanish subset, ROUGE F1)",
+      "source_location": "Table 4",
+      "columns": ["Model", "Val R-1", "Val R-2", "Val R-L", "Test R-1", "Test R-2", "Test R-L"],
+      "rows": [
+        {"Model": "LED", "Val R-1": "31.67", "Val R-2": "13.00", "Val R-L": "16.17", "Test R-1": "31.14", "Test R-2": "13.01", "Test R-L": "16.20"},
+        {"Model": "LexRank-EN", "Val R-1": "39.42", "Val R-2": "20.03", "Val R-L": "18.53", "Test R-1": "39.44", "Test R-2": "20.02", "Test R-L": "18.73"},
+        {"Model": "LexRank-ES", "Val R-1": "27.04", "Val R-2": "16.43", "Val R-L": "14.75", "Test R-1": "28.34", "Test R-2": "17.12", "Test R-L": "15.23"},
+        {"Model": "Oracle", "Val R-1": "52.84", "Val R-2": "39.79", "Val R-L": "43.87", "Test R-1": "54.55", "Test R-2": "41.01", "Test R-L": "45.06"}
+      ]
+    }
+  ],
+  "extraction_notes": "Numbers copied verbatim from Table 3 and Table 4 of the paper's fulltext (aclanthology.org/2022.emnlp-main.519). Table 3 is the main headline result: a zero-shot extractive LexRank baseline reported per language (no single averaged/aggregate row exists in the paper, so all 24 language rows are retained as printed). Table 4 is a secondary cross-lingual (English->Spanish translate-then-summarize) baseline table included for completeness and labeled distinctly; 'Oracle' is an upper-bound reference row, not a trained model. Appendix/ablation tables (e.g., Table 1 n-gram novelty, Table 2/5 corpus statistics, Table 6 parameter counts) were ignored per instructions. No BERTScore results table was found in the fulltext; only ROUGE F1 is reported for baselines.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}

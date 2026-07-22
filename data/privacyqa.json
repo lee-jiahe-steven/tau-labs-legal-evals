@@ -1,0 +1,65 @@
+{
+  "slug": "privacyqa",
+  "title": "PrivacyQA",
+  "paper": {
+    "arxiv_id": "1911.00841",
+    "title": "Question Answering for Privacy Policies: Combining Computational and Legal Perspectives",
+    "year": 2019,
+    "url": "https://aclanthology.org/D19-1500/",
+    "authors_short": "Ravichander et al."
+  },
+  "task": {
+    "one_liner": "Identify which sentences in a mobile app privacy policy answer a user's question about that policy.",
+    "description": "Given a natural-language question about a mobile app's privacy policy and the full text of that policy (split into sentences), a system must select the subset of policy sentences that constitute evidence for answering the question. The task is framed as an answer sentence selection / relevance classification problem over privacy policy text, and includes a companion sub-task of predicting whether a question is answerable from the policy at all.",
+    "background": "Privacy policies are long, dense legal documents that most users never read, yet they govern how personal data is collected and used. PrivacyQA was created to enable question-answering systems that let users ask specific questions about an app's privacy policy and receive relevant evidence sentences, instead of requiring them to read the entire document. The dataset also supports studying which kinds of privacy questions are answerable at all from policy text, a challenge with implications beyond this domain.",
+    "methodology": "The corpus consists of 1,750 questions about the privacy policies of mobile apps, elicited by showing crowdworkers just the app description/name (not the policy) so questions reflect genuine user curiosity. For the test set, each question-policy pair was annotated by legal experts (not crowdworkers), who labeled every policy sentence as Relevant, Irrelevant, or None (should not be considered), yielding over 3,500 expert relevance annotations across 6 annotators per test question; the train set uses a single crowd/expert label per sentence. Systems are scored with sentence-level Precision/Recall/F1 on the answer sentence selection task: for each question, predicted evidence sentences are compared against sets of gold reference sentences, and the reported score is the average of the maximum F1 obtained across the n-1 held-out reference subsets (leave-one-annotator-out), following a metric similar to Rajpurkar et al. 2016 / Choi et al. 2018. Human performance is computed the same way, treating each individual annotator's answer as the prediction scored against the remaining annotators as gold.",
+    "task_type": "qa"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/AbhilashaRavichander/PrivacyQA_EMNLP",
+    "used_path": "data/",
+    "notes": "Local data/ directory is a git checkout of the official PrivacyQA_EMNLP repository (origin=https://github.com/AbhilashaRavichander/PrivacyQA_EMNLP, branch master), confirmed via data/.git/config. The repo ships the tab-separated question/sentence-level annotation data and README describing the format; it does not include a scoring script in the checked-out tree. No experiments were run; metric definitions were taken from the paper's Evaluation Metric section (4.2.1)."
+  },
+  "metrics": [
+    {
+      "name": "Precision",
+      "definition": "Sentence-level precision: overlap between the set of predicted evidence sentences and the gold-reference relevant sentences for a question, averaged (via the max-F1-over-references procedure) across the held-out annotator references.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Recall",
+      "definition": "Sentence-level recall: overlap between the set of predicted evidence sentences and the gold-reference relevant sentences for a question, averaged (via the max-F1-over-references procedure) across the held-out annotator references.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "F1",
+      "definition": "Sentence-level F1 for answer sentence selection, implemented similarly to Rajpurkar et al. (2016) / Choi et al. (2018): for each question, the F1 between predicted evidence sentences and each n-1 held-out reference-annotator subset is computed, and the maximum F1 across reference subsets is averaged over the dataset. This is the metric the paper uses to rank baselines on the headline answer-sentence-selection task (Table 6).",
+      "primary": true,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Performance of baselines on PrivacyQA (answer sentence selection)",
+      "source_location": "Table 6",
+      "columns": ["Model", "Precision", "Recall", "F1"],
+      "rows": [
+        {"Model": "No Answer (NA)", "Precision": "28.0%", "Recall": "28.0%", "F1": "28.0"},
+        {"Model": "Word Count -2", "Precision": "24.0%", "Recall": "16.4%", "F1": "19.4"},
+        {"Model": "Word Count -3", "Precision": "21.8%", "Recall": "17.8%", "F1": "19.6"},
+        {"Model": "Word Count -5", "Precision": "18.1%", "Recall": "20.3%", "F1": "19.2"},
+        {"Model": "BERT", "Precision": "44.2%", "Recall": "34.8%", "F1": "39.0"},
+        {"Model": "BERT + Unans.", "Precision": "44.3%", "Recall": "36.1%", "F1": "39.8"},
+        {"Model": "Human", "Precision": "68.8%", "Recall": "69.0%", "F1": "68.9"}
+      ]
+    }
+  ],
+  "extraction_notes": "Table 6 (Performance of baselines on PrivacyQA dataset) is the headline sentence-level answer-selection table and is captured verbatim, including the '%' formatting used for Precision/Recall in the paper (F1 column is printed unitless, e.g. '28.0', '39.8', '68.9'). The paper also reports a separate Table 5 (answerability classification: Accuracy/P/R/F1 for Majority, SVM-BOW variants, CNN, BERT) which is a different sub-task (binary answerable/unanswerable classification of questions rather than sentence-level evidence selection) and was not treated as the primary results table per task instructions; Table 7 (stratification by OPP-115 category) and Table 8 (BERT error analysis) are diagnostic/ablation-style tables and were excluded as instructed. BERT + Unans. (BERT + Unanswerable, the two-stage classifier) is the paper's best-performing system on Table 6 and is called out in the text as the top baseline; Human is the human performance upper bound.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LegalBench-RAG — tau labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+  <div class="mainnav">
+    <a href="index.html">Datasets</a><a href="index.html">Tasks</a><a href="index.html">Leaderboards</a><a href="index.html">About</a>
+  </div>
+  <div class="right">
+    <button class="btn dark">GitHub</button>
+    <button class="icobtn" title="Search">⌕</button>
+    <button class="icobtn" title="Share">⤴</button>
+  </div>
+</div></nav>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <a class="crumb" href="index.html">← All datasets</a>
+      <h1>LegalBench-RAG Benchmark<br>Leaderboard</h1>
+      <p class="desc">LegalBench-RAG evaluates the retrieval stage of RAG systems on legal question answering. Given a query, a system must retrieve character-level spans from a document corpus; retrieved spans are scored against expert-annotated ground-truth snippets using character-overlap Precision@k and Recall@k, computed separately for each source dataset and aggregated with equal weight across datasets.</p>
+      <a class="seeex" href="#examples">See example tasks ↓</a>
+      <div class="metarow">
+        <span class="chip ok">Repo: official ✓</span>
+        <span class="chip">Task <b>retrieval</b></span>
+        <span class="chip">Primary <b>Recall@64</b></span>
+        <span class="chip">Models <b>5</b></span>
+        <span class="chip">Pipitone &amp; Alami <b>2024</b></span>
+      </div>
+    </div>
+    <aside class="rel">
+      <div class="rh"><h3>Related Links</h3><span class="x">✕</span></div>
+      <div class="links">
+        <a class="pill" href="https://arxiv.org/abs/2408.10343"><span class="li"></span>LegalBench-RAG paper (arXiv:2408.10343) <span class="ar">↗</span></a>
+        <a class="pill" href="https://github.com/zeroentropy-ai/legalbenchrag"><span class="li"></span>zeroentropy-ai/legalbenchrag <span class="ar">↗</span></a>
+      </div>
+    </aside>
+  </section>
+  <details class="disc" open>
+    <summary><h2>Background</h2><span class="x">✕</span></summary>
+    <div class="body"><p>Prior legal-AI benchmarks such as LegalBench evaluate only the generation/reasoning stage of RAG pipelines, assuming the correct context is already provided to the LLM. In practice, retrieval quality is a major bottleneck for legal RAG applications, and no standardized benchmark existed to isolate and measure it. LegalBench-RAG was built to fill this gap by focusing purely on retrieval: given a corpus and a query, can a system find the precise, minimal supporting text (not just the right document)?</p></div>
+  </details>
+  <details class="disc" open>
+    <summary><h2>Methodology</h2><span class="x">✕</span></summary>
+    <div class="body"><p>The authors built LegalBench-RAG by reverse-engineering the original LegalBench dataset: for each LegalBench question tied to an annotation category, they traced back to the source legal document and identified the exact character-span snippet(s) that justify the answer, drawing on four underlying corpora (CUAD, MAUD, ContractNLI, PrivacyQA). This yields 6,889 query-snippet pairs across 714 documents (~80M characters); a lighter LegalBench-RAG-mini subset (776 queries, 194 per source dataset) is used for the paper&#x27;s experiments. Retrieval is scored via character-level overlap between retrieved spans and ground-truth spans: Precision@k = (retrieved chars overlapping ground truth) / (total retrieved chars), Recall@k = (retrieved chars overlapping ground truth) / (total ground-truth chars), each averaged per query then equally weighted across the four source datasets. The paper benchmarks baseline RAG pipelines (OpenAI text-embedding-3-large embeddings, SQLite Vec store) varying chunking strategy (naive fixed 500-char chunks vs. Recursive Character Text Splitter) and post-processing (no reranker vs. Cohere rerank-english-v3.0), reporting Precision@k and Recall@k for k in {1,2,4,8,16,32,64}.</p></div>
+  </details>
+  <div class="callout">
+    <span class="lbl">LegalBench-RAG</span>
+    <p><b>ContractNLI</b> scores the highest on LegalBench-RAG with a Recall@64 of <span class="sc">86.57</span>, followed by <b>ALL</b> with <span class="sc">76.39</span>, and <b>CUAD</b> with <span class="sc">75.71</span>.</p>
+  </div>
+  <div class="main">
+    <nav class="side" id="side">
+      <a href="#score" data-t="score"><span class="sq"></span>Naive chunking (500-char fixed), no reranker</a>
+      <a href="#score1" data-t="score1"><span class="sq"></span>Recursive Character Text Splitter (RCTS) chunking, no reranker</a>
+      <a href="#score2" data-t="score2"><span class="sq"></span>Naive chunking (500-char fixed) with Cohere Reranker</a>
+      <a href="#score3" data-t="score3"><span class="sq"></span>RCTS chunking with Cohere Reranker</a>
+      <a href="#cost"><span class="sq"></span>Cost</a>
+      <a href="#tokens"><span class="sq"></span>Token Usage</a>
+      <a href="#speed"><span class="sq"></span>Speed</a>
+      <a href="#turns"><span class="sq"></span>Turns</a>
+      <a href="#release"><span class="sq"></span>Score vs. Release Date</a>
+      <a href="#examples"><span class="sq"></span>Example Tasks</a>
+    </nav>
+    <div>
+      <section class="section" id="score">
+        <div class="sec-title"><span class="sq"></span><h2>Naive chunking (500-char fixed), no reranker</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score"><button data-metric="Precision@1" aria-selected="false">Precision@1</button><button data-metric="Precision@2" aria-selected="false">Precision@2</button><button data-metric="Precision@4" aria-selected="false">Precision@4</button><button data-metric="Precision@8" aria-selected="false">Precision@8</button><button data-metric="Precision@16" aria-selected="false">Precision@16</button><button data-metric="Precision@32" aria-selected="false">Precision@32</button><button data-metric="Precision@64" aria-selected="false">Precision@64</button><button data-metric="Recall@1" aria-selected="false">Recall@1</button><button data-metric="Recall@2" aria-selected="false">Recall@2</button><button data-metric="Recall@4" aria-selected="false">Recall@4</button><button data-metric="Recall@8" aria-selected="false">Recall@8</button><button data-metric="Recall@16" aria-selected="false">Recall@16</button><button data-metric="Recall@32" aria-selected="false">Recall@32</button><button data-metric="Recall@64" aria-selected="true">Recall@64</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score">LegalBench-RAG: Recall@64</div>
+                <div class="cs">Naive chunking (500-char fixed), no reranker · reproduced verbatim from Table 3 (tab:chunking_performance_naive)</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">5 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score"></div>
+              <div class="xaxis" id="xaxis-score"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">Precision@1</th><th class="n">Precision@2</th><th class="n">Precision@4</th><th class="n">Precision@8</th><th class="n">Precision@16</th><th class="n">Precision@32</th><th class="n">Precision@64</th><th class="n">Recall@1</th><th class="n">Recall@2</th><th class="n">Recall@4</th><th class="n">Recall@8</th><th class="n">Recall@16</th><th class="n">Recall@32</th><th class="n">Recall@64</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>PrivacyQA</td><td class="n">7.86</td><td class="n">7.31</td><td class="n">6.41</td><td class="n">5.06</td><td class="n">3.58</td><td class="n">2.41</td><td class="n">1.54</td><td class="n">7.45</td><td class="n">12.53</td><td class="n">20.88</td><td class="n">32.38</td><td class="n">42.45</td><td class="n">54.27</td><td class="n">66.07</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>ContractNLI</td><td class="n">16.45</td><td class="n">14.80</td><td class="n">12.53</td><td class="n">9.73</td><td class="n">6.70</td><td class="n">4.65</td><td class="n">3.04</td><td class="n">11.32</td><td class="n">19.10</td><td class="n">29.79</td><td class="n">45.59</td><td class="n">56.75</td><td class="n">69.88</td><td class="n">86.57</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>MAUD</td><td class="n">3.36</td><td class="n">2.65</td><td class="n">2.18</td><td class="n">1.89</td><td class="n">1.48</td><td class="n">1.06</td><td class="n">0.75</td><td class="n">2.54</td><td class="n">3.12</td><td class="n">4.53</td><td class="n">8.75</td><td class="n">13.16</td><td class="n">18.36</td><td class="n">25.62</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>CUAD</td><td class="n">9.27</td><td class="n">8.05</td><td class="n">5.98</td><td class="n">4.33</td><td class="n">2.77</td><td class="n">1.77</td><td class="n">1.09</td><td class="n">12.60</td><td class="n">19.47</td><td class="n">27.92</td><td class="n">40.70</td><td class="n">51.02</td><td class="n">64.38</td><td class="n">75.71</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>ALL</td><td class="n">2.40</td><td class="n">3.76</td><td class="n">4.97</td><td class="n">4.33</td><td class="n">3.39</td><td class="n">2.17</td><td class="n">1.29</td><td class="n">3.37</td><td class="n">8.44</td><td class="n">21.30</td><td class="n">34.51</td><td class="n">48.88</td><td class="n">64.47</td><td class="n">76.39</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score1">
+        <div class="sec-title"><span class="sq"></span><h2>Recursive Character Text Splitter (RCTS) chunking, no reranker</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score1"><button data-metric="Precision@1" aria-selected="false">Precision@1</button><button data-metric="Precision@2" aria-selected="false">Precision@2</button><button data-metric="Precision@4" aria-selected="false">Precision@4</button><button data-metric="Precision@8" aria-selected="false">Precision@8</button><button data-metric="Precision@16" aria-selected="false">Precision@16</button><button data-metric="Precision@32" aria-selected="false">Precision@32</button><button data-metric="Precision@64" aria-selected="false">Precision@64</button><button data-metric="Recall@1" aria-selected="false">Recall@1</button><button data-metric="Recall@2" aria-selected="false">Recall@2</button><button data-metric="Recall@4" aria-selected="false">Recall@4</button><button data-metric="Recall@8" aria-selected="false">Recall@8</button><button data-metric="Recall@16" aria-selected="false">Recall@16</button><button data-metric="Recall@32" aria-selected="false">Recall@32</button><button data-metric="Recall@64" aria-selected="true">Recall@64</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score1">LegalBench-RAG: Recall@64</div>
+                <div class="cs">Recursive Character Text Splitter (RCTS) chunking, no reranker · reproduced verbatim from Table 4 (tab:chunking_performance_rcts)</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">5 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score1"></div>
+              <div class="xaxis" id="xaxis-score1"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">Precision@1</th><th class="n">Precision@2</th><th class="n">Precision@4</th><th class="n">Precision@8</th><th class="n">Precision@16</th><th class="n">Precision@32</th><th class="n">Precision@64</th><th class="n">Recall@1</th><th class="n">Recall@2</th><th class="n">Recall@4</th><th class="n">Recall@8</th><th class="n">Recall@16</th><th class="n">Recall@32</th><th class="n">Recall@64</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>PrivacyQA</td><td class="n">14.38</td><td class="n">13.55</td><td class="n">12.34</td><td class="n">9.03</td><td class="n">6.06</td><td class="n">4.17</td><td class="n">2.81</td><td class="n">8.85</td><td class="n">15.21</td><td class="n">27.92</td><td class="n">42.37</td><td class="n">55.12</td><td class="n">71.19</td><td class="n">84.19</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>ContractNLI</td><td class="n">6.63</td><td class="n">5.29</td><td class="n">3.89</td><td class="n">2.81</td><td class="n">1.98</td><td class="n">1.29</td><td class="n">0.90</td><td class="n">7.63</td><td class="n">11.33</td><td class="n">17.34</td><td class="n">24.99</td><td class="n">35.80</td><td class="n">46.57</td><td class="n">61.72</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>MAUD</td><td class="n">2.65</td><td class="n">1.77</td><td class="n">1.96</td><td class="n">1.40</td><td class="n">1.39</td><td class="n">1.15</td><td class="n">0.82</td><td class="n">1.65</td><td class="n">2.09</td><td class="n">4.59</td><td class="n">6.18</td><td class="n">12.93</td><td class="n">21.04</td><td class="n">28.28</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>CUAD</td><td class="n">1.97</td><td class="n">4.03</td><td class="n">4.83</td><td class="n">4.20</td><td class="n">2.94</td><td class="n">1.99</td><td class="n">1.25</td><td class="n">1.62</td><td class="n">8.11</td><td class="n">17.72</td><td class="n">31.68</td><td class="n">44.38</td><td class="n">60.04</td><td class="n">74.70</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>ALL</td><td class="n">6.41</td><td class="n">6.16</td><td class="n">5.76</td><td class="n">4.36</td><td class="n">3.09</td><td class="n">2.15</td><td class="n">1.45</td><td class="n">4.94</td><td class="n">9.19</td><td class="n">16.90</td><td class="n">26.30</td><td class="n">37.06</td><td class="n">49.71</td><td class="n">62.22</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score2">
+        <div class="sec-title"><span class="sq"></span><h2>Naive chunking (500-char fixed) with Cohere Reranker</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score2"><button data-metric="Precision@1" aria-selected="false">Precision@1</button><button data-metric="Precision@2" aria-selected="false">Precision@2</button><button data-metric="Precision@4" aria-selected="false">Precision@4</button><button data-metric="Precision@8" aria-selected="false">Precision@8</button><button data-metric="Precision@16" aria-selected="false">Precision@16</button><button data-metric="Precision@32" aria-selected="false">Precision@32</button><button data-metric="Precision@64" aria-selected="false">Precision@64</button><button data-metric="Recall@1" aria-selected="false">Recall@1</button><button data-metric="Recall@2" aria-selected="false">Recall@2</button><button data-metric="Recall@4" aria-selected="false">Recall@4</button><button data-metric="Recall@8" aria-selected="false">Recall@8</button><button data-metric="Recall@16" aria-selected="false">Recall@16</button><button data-metric="Recall@32" aria-selected="false">Recall@32</button><button data-metric="Recall@64" aria-selected="true">Recall@64</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score2">LegalBench-RAG: Recall@64</div>
+                <div class="cs">Naive chunking (500-char fixed) with Cohere Reranker · reproduced verbatim from Table 5 (tab:chunking_performance_reranker)</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">5 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score2"></div>
+              <div class="xaxis" id="xaxis-score2"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">Precision@1</th><th class="n">Precision@2</th><th class="n">Precision@4</th><th class="n">Precision@8</th><th class="n">Precision@16</th><th class="n">Precision@32</th><th class="n">Precision@64</th><th class="n">Recall@1</th><th class="n">Recall@2</th><th class="n">Recall@4</th><th class="n">Recall@8</th><th class="n">Recall@16</th><th class="n">Recall@32</th><th class="n">Recall@64</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>PrivacyQA</td><td class="n">14.38</td><td class="n">13.55</td><td class="n">12.34</td><td class="n">9.02</td><td class="n">6.06</td><td class="n">4.17</td><td class="n">2.81</td><td class="n">8.85</td><td class="n">15.21</td><td class="n">27.92</td><td class="n">42.37</td><td class="n">55.12</td><td class="n">71.19</td><td class="n">84.19</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>ContractNLI</td><td class="n">6.63</td><td class="n">5.28</td><td class="n">3.89</td><td class="n">2.81</td><td class="n">1.98</td><td class="n">1.29</td><td class="n">0.90</td><td class="n">7.63</td><td class="n">11.34</td><td class="n">17.34</td><td class="n">24.99</td><td class="n">35.80</td><td class="n">46.57</td><td class="n">61.72</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>MAUD</td><td class="n">2.64</td><td class="n">1.77</td><td class="n">1.96</td><td class="n">1.40</td><td class="n">1.38</td><td class="n">1.15</td><td class="n">0.82</td><td class="n">1.65</td><td class="n">2.09</td><td class="n">5.59</td><td class="n">6.18</td><td class="n">12.93</td><td class="n">21.04</td><td class="n">28.28</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>CUAD</td><td class="n">1.97</td><td class="n">4.03</td><td class="n">4.83</td><td class="n">4.20</td><td class="n">2.94</td><td class="n">1.99</td><td class="n">1.25</td><td class="n">1.62</td><td class="n">8.11</td><td class="n">17.72</td><td class="n">31.68</td><td class="n">44.38</td><td class="n">60.04</td><td class="n">74.70</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>ALL</td><td class="n">6.41</td><td class="n">6.16</td><td class="n">5.76</td><td class="n">4.36</td><td class="n">3.09</td><td class="n">2.15</td><td class="n">1.45</td><td class="n">4.94</td><td class="n">9.19</td><td class="n">16.90</td><td class="n">26.30</td><td class="n">37.05</td><td class="n">49.71</td><td class="n">62.22</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score3">
+        <div class="sec-title"><span class="sq"></span><h2>RCTS chunking with Cohere Reranker</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score3"><button data-metric="Precision@1" aria-selected="false">Precision@1</button><button data-metric="Precision@2" aria-selected="false">Precision@2</button><button data-metric="Precision@4" aria-selected="false">Precision@4</button><button data-metric="Precision@8" aria-selected="false">Precision@8</button><button data-metric="Precision@16" aria-selected="false">Precision@16</button><button data-metric="Precision@32" aria-selected="false">Precision@32</button><button data-metric="Precision@64" aria-selected="false">Precision@64</button><button data-metric="Recall@1" aria-selected="false">Recall@1</button><button data-metric="Recall@2" aria-selected="false">Recall@2</button><button data-metric="Recall@4" aria-selected="false">Recall@4</button><button data-metric="Recall@8" aria-selected="false">Recall@8</button><button data-metric="Recall@16" aria-selected="false">Recall@16</button><button data-metric="Recall@32" aria-selected="false">Recall@32</button><button data-metric="Recall@64" aria-selected="true">Recall@64</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score3">LegalBench-RAG: Recall@64</div>
+                <div class="cs">RCTS chunking with Cohere Reranker · reproduced verbatim from Table 6 (tab:rcts_reranker)</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">5 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score3"></div>
+              <div class="xaxis" id="xaxis-score3"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">Precision@1</th><th class="n">Precision@2</th><th class="n">Precision@4</th><th class="n">Precision@8</th><th class="n">Precision@16</th><th class="n">Precision@32</th><th class="n">Precision@64</th><th class="n">Recall@1</th><th class="n">Recall@2</th><th class="n">Recall@4</th><th class="n">Recall@8</th><th class="n">Recall@16</th><th class="n">Recall@32</th><th class="n">Recall@64</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>PrivacyQA</td><td class="n">13.94</td><td class="n">15.91</td><td class="n">13.32</td><td class="n">9.57</td><td class="n">6.88</td><td class="n">4.68</td><td class="n">3.28</td><td class="n">7.32</td><td class="n">16.12</td><td class="n">25.65</td><td class="n">35.60</td><td class="n">51.87</td><td class="n">64.98</td><td class="n">79.61</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>ContractNLI</td><td class="n">5.08</td><td class="n">5.59</td><td class="n">5.04</td><td class="n">3.67</td><td class="n">2.52</td><td class="n">1.75</td><td class="n">1.17</td><td class="n">4.91</td><td class="n">9.33</td><td class="n">16.09</td><td class="n">25.83</td><td class="n">35.04</td><td class="n">46.90</td><td class="n">62.97</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>MAUD</td><td class="n">1.94</td><td class="n">2.63</td><td class="n">2.05</td><td class="n">1.77</td><td class="n">1.79</td><td class="n">1.55</td><td class="n">1.12</td><td class="n">0.52</td><td class="n">2.48</td><td class="n">4.39</td><td class="n">7.24</td><td class="n">14.03</td><td class="n">22.60</td><td class="n">31.46</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>CUAD</td><td class="n">3.53</td><td class="n">4.18</td><td class="n">6.18</td><td class="n">5.06</td><td class="n">3.93</td><td class="n">2.74</td><td class="n">1.66</td><td class="n">3.17</td><td class="n">7.33</td><td class="n">18.26</td><td class="n">28.67</td><td class="n">42.50</td><td class="n">55.66</td><td class="n">70.19</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>ALL</td><td class="n">6.13</td><td class="n">7.08</td><td class="n">6.65</td><td class="n">5.02</td><td class="n">3.78</td><td class="n">2.68</td><td class="n">1.81</td><td class="n">3.98</td><td class="n">8.82</td><td class="n">16.10</td><td class="n">24.34</td><td class="n">35.86</td><td class="n">47.54</td><td class="n">61.06</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="section" id="cost" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Cost</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Cost per Task — not yet measured</h3>
+          <p>An Artificial-Analysis-style efficiency metric. tau labs reproduces only what each paper reports; inference-cost views are placeholders until measured.</p></div></div>
+      </section>
+      <section class="section" id="tokens" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Token Usage</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Output Tokens — not yet measured</h3>
+          <p>Output tokens per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="speed" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Speed</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Time per Task — not yet measured</h3>
+          <p>Wall-clock time per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="turns" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Turns</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Average Turns — not applicable</h3>
+          <p>These benchmarks are single-shot evaluations, so agent turns generally don't apply; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="release" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Score vs. Release Date</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Score vs. Release Date</h3>
+          <p>Scatter of score against model release date. Placeholder — release dates not yet wired in.</p><div class="scatter-ph"></div></div></div>
+      </section>
+      <section class="section" id="examples" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Example Tasks</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Example Tasks &amp; Submissions</h3>
+          <p>Worked task instances and per-model submissions. Placeholder — tau labs does not fabricate examples; real instances live in the dataset's repo.</p></div></div>
+      </section>
+    </div>
+  </div>
+  <section style="margin-top:56px">
+    <div class="sec-title"><span class="sq"></span><h2 class="serif" style="font-size:26px">Explore other datasets</h2></div>
+    <div class="explore">
+      <a class="xcard" href="billsum.html"><div class="xt">BillSum</div><div class="xd">Extractive summarization benchmark for US Congressional and California state bills, evaluated with ROUGE.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="casehold.html"><div class="xt">CaseHOLD</div><div class="xd">A 53,000+ example multiple-choice legal QA dataset that asks a model to pick the correct holding statement for a citing case-law passage.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="unfair-tos-claudette.html"><div class="xt">CLAUDETTE (Unfair-ToS)</div><div class="xd">Detect potentially unfair clauses in online Terms of Service contracts, sentence by sentence.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="clerc.html"><div class="xt">CLERC</div><div class="xd">A large-scale legal case law dataset for benchmarking long-context citation retrieval and retrieval-augmented legal analysis generation.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="contractnli.html"><div class="xt">ContractNLI</div><div class="xd">A document-level NLI dataset over 607 non-disclosure agreements, where a system must classify each of 17 fixed hypotheses as Entailment, Contradiction, or NotMentioned and identify the supporting evidence spans in the contract.</div><div class="xm">entailment</div></a>
+      <a class="xcard" href="cuad.html"><div class="xt">CUAD</div><div class="xd">Extractive span-identification benchmark over 510 legal contracts labeled by lawyers across 41 clause categories relevant to contract review.</div><div class="xm">extraction</div></a>
+      <a class="xcard" href="eur-lex-sum.html"><div class="xt">EUR-Lex-Sum</div><div class="xd">Multi- and cross-lingual long-form summarization of EU legal acts, with manually curated summaries in up to 24 official European languages.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="ledgar.html"><div class="xt">LEDGAR</div><div class="xd">Multilabel classification of individual contract provisions (clauses) into legal topic labels extracted from SEC EDGAR Exhibit-10 filings.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="legalbench.html"><div class="xt">LegalBench</div><div class="xd">A collaboratively built benchmark of 162 legal reasoning tasks spanning six types of legal reasoning (issue-spotting, rule-recall, rule-application, rule-conclusion, interpretation, rhetorical-understanding), used to evaluate 20 LLMs.</div><div class="xm">multi-task</div></a>
+      <a class="xcard" href="maud.html"><div class="xt">MAUD</div><div class="xd">Multiple-choice reading comprehension over merger agreement excerpts, requiring models to pick the correct deal-point answer from expert-defined options across 92 M&amp;A legal questions.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="multi-lexsum.html"><div class="xt">Multi-LexSum</div><div class="xd">Multi-document summarization of civil rights lawsuit case files into expert-written summaries at three granularities (long, short, tiny).</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="privacyqa.html"><div class="xt">PrivacyQA</div><div class="xd">Identify which sentences in a mobile app privacy policy answer a user&#x27;s question about that policy.</div><div class="xm">qa</div></a>
+      <a class="xcard" href="sara.html"><div class="xt">SARA</div><div class="xd">Statutory reasoning over US tax-code sections, testing binary entailment and numeric tax computation.</div><div class="xm">entailment</div></a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div class="bc"><a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+      <p>Faithful, paper-sourced leaderboards for legal-NLP benchmarks. Numbers reproduced from each paper's main table — never recomputed.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="index.html">All datasets</a></li><li><a href="index.html">Task types</a></li><li><a href="index.html">Leaderboards</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="index.html">Methodology</a></li><li><a href="index.html">Data sources</a></li><li><a href="index.html">Contributing</a></li></ul></div>
+    <div><h4>Connect</h4><ul><li><a href="index.html">GitHub</a></li><li><a href="index.html">arXiv sources</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 tau labs. Scores reproduced from source papers.</span><span>Terms · Privacy</span></div>
+</div></footer>
+<div id="fab"><button id="theme" title="Toggle light/dark">◐</button></div>
+<script id="page-data" type="application/json">{"title": "LegalBench-RAG", "sections": [{"id": "score", "defaultMetric": "Recall@64", "metrics": [{"key": "Precision@1", "name": "Precision@1", "dec": 1, "hib": true}, {"key": "Precision@2", "name": "Precision@2", "dec": 1, "hib": true}, {"key": "Precision@4", "name": "Precision@4", "dec": 1, "hib": true}, {"key": "Precision@8", "name": "Precision@8", "dec": 1, "hib": true}, {"key": "Precision@16", "name": "Precision@16", "dec": 1, "hib": true}, {"key": "Precision@32", "name": "Precision@32", "dec": 1, "hib": true}, {"key": "Precision@64", "name": "Precision@64", "dec": 1, "hib": true}, {"key": "Recall@1", "name": "Recall@1", "dec": 1, "hib": true}, {"key": "Recall@2", "name": "Recall@2", "dec": 1, "hib": true}, {"key": "Recall@4", "name": "Recall@4", "dec": 1, "hib": true}, {"key": "Recall@8", "name": "Recall@8", "dec": 1, "hib": true}, {"key": "Recall@16", "name": "Recall@16", "dec": 1, "hib": true}, {"key": "Recall@32", "name": "Recall@32", "dec": 1, "hib": true}, {"key": "Recall@64", "name": "Recall@64", "dec": 1, "hib": true}], "rows": [{"model": "PrivacyQA", "color": "var(--clay)", "tag": "P", "vals": {"Precision@1": 7.86, "Precision@2": 7.31, "Precision@4": 6.41, "Precision@8": 5.06, "Precision@16": 3.58, "Precision@32": 2.41, "Precision@64": 1.54, "Recall@1": 7.45, "Recall@2": 12.53, "Recall@4": 20.88, "Recall@8": 32.38, "Recall@16": 42.45, "Recall@32": 54.27, "Recall@64": 66.07}, "raw": {"Precision@1": "7.86", "Precision@2": "7.31", "Precision@4": "6.41", "Precision@8": "5.06", "Precision@16": "3.58", "Precision@32": "2.41", "Precision@64": "1.54", "Recall@1": "7.45", "Recall@2": "12.53", "Recall@4": "20.88", "Recall@8": "32.38", "Recall@16": "42.45", "Recall@32": "54.27", "Recall@64": "66.07"}}, {"model": "ContractNLI", "color": "var(--violet)", "tag": "C", "vals": {"Precision@1": 16.45, "Precision@2": 14.8, "Precision@4": 12.53, "Precision@8": 9.73, "Precision@16": 6.7, "Precision@32": 4.65, "Precision@64": 3.04, "Recall@1": 11.32, "Recall@2": 19.1, "Recall@4": 29.79, "Recall@8": 45.59, "Recall@16": 56.75, "Recall@32": 69.88, "Recall@64": 86.57}, "raw": {"Precision@1": "16.45", "Precision@2": "14.80", "Precision@4": "12.53", "Precision@8": "9.73", "Precision@16": "6.70", "Precision@32": "4.65", "Precision@64": "3.04", "Recall@1": "11.32", "Recall@2": "19.10", "Recall@4": "29.79", "Recall@8": "45.59", "Recall@16": "56.75", "Recall@32": "69.88", "Recall@64": "86.57"}}, {"model": "MAUD", "color": "var(--ggreen)", "tag": "M", "vals": {"Precision@1": 3.36, "Precision@2": 2.65, "Precision@4": 2.18, "Precision@8": 1.89, "Precision@16": 1.48, "Precision@32": 1.06, "Precision@64": 0.75, "Recall@1": 2.54, "Recall@2": 3.12, "Recall@4": 4.53, "Recall@8": 8.75, "Recall@16": 13.16, "Recall@32": 18.36, "Recall@64": 25.62}, "raw": {"Precision@1": "3.36", "Precision@2": "2.65", "Precision@4": "2.18", "Precision@8": "1.89", "Precision@16": "1.48", "Precision@32": "1.06", "Precision@64": "0.75", "Recall@1": "2.54", "Recall@2": "3.12", "Recall@4": "4.53", "Recall@8": "8.75", "Recall@16": "13.16", "Recall@32": "18.36", "Recall@64": "25.62"}}, {"model": "CUAD", "color": "var(--blue)", "tag": "C", "vals": {"Precision@1": 9.27, "Precision@2": 8.05, "Precision@4": 5.98, "Precision@8": 4.33, "Precision@16": 2.77, "Precision@32": 1.77, "Precision@64": 1.09, "Recall@1": 12.6, "Recall@2": 19.47, "Recall@4": 27.92, "Recall@8": 40.7, "Recall@16": 51.02, "Recall@32": 64.38, "Recall@64": 75.71}, "raw": {"Precision@1": "9.27", "Precision@2": "8.05", "Precision@4": "5.98", "Precision@8": "4.33", "Precision@16": "2.77", "Precision@32": "1.77", "Precision@64": "1.09", "Recall@1": "12.60", "Recall@2": "19.47", "Recall@4": "27.92", "Recall@8": "40.70", "Recall@16": "51.02", "Recall@32": "64.38", "Recall@64": "75.71"}}, {"model": "ALL", "color": "var(--pink)", "tag": "A", "vals": {"Precision@1": 2.4, "Precision@2": 3.76, "Precision@4": 4.97, "Precision@8": 4.33, "Precision@16": 3.39, "Precision@32": 2.17, "Precision@64": 1.29, "Recall@1": 3.37, "Recall@2": 8.44, "Recall@4": 21.3, "Recall@8": 34.51, "Recall@16": 48.88, "Recall@32": 64.47, "Recall@64": 76.39}, "raw": {"Precision@1": "2.40", "Precision@2": "3.76", "Precision@4": "4.97", "Precision@8": "4.33", "Precision@16": "3.39", "Precision@32": "2.17", "Precision@64": "1.29", "Recall@1": "3.37", "Recall@2": "8.44", "Recall@4": "21.30", "Recall@8": "34.51", "Recall@16": "48.88", "Recall@32": "64.47", "Recall@64": "76.39"}}]}, {"id": "score1", "defaultMetric": "Recall@64", "metrics": [{"key": "Precision@1", "name": "Precision@1", "dec": 1, "hib": true}, {"key": "Precision@2", "name": "Precision@2", "dec": 1, "hib": true}, {"key": "Precision@4", "name": "Precision@4", "dec": 1, "hib": true}, {"key": "Precision@8", "name": "Precision@8", "dec": 1, "hib": true}, {"key": "Precision@16", "name": "Precision@16", "dec": 1, "hib": true}, {"key": "Precision@32", "name": "Precision@32", "dec": 1, "hib": true}, {"key": "Precision@64", "name": "Precision@64", "dec": 1, "hib": true}, {"key": "Recall@1", "name": "Recall@1", "dec": 1, "hib": true}, {"key": "Recall@2", "name": "Recall@2", "dec": 1, "hib": true}, {"key": "Recall@4", "name": "Recall@4", "dec": 1, "hib": true}, {"key": "Recall@8", "name": "Recall@8", "dec": 1, "hib": true}, {"key": "Recall@16", "name": "Recall@16", "dec": 1, "hib": true}, {"key": "Recall@32", "name": "Recall@32", "dec": 1, "hib": true}, {"key": "Recall@64", "name": "Recall@64", "dec": 1, "hib": true}], "rows": [{"model": "PrivacyQA", "color": "var(--clay)", "tag": "P", "vals": {"Precision@1": 14.38, "Precision@2": 13.55, "Precision@4": 12.34, "Precision@8": 9.03, "Precision@16": 6.06, "Precision@32": 4.17, "Precision@64": 2.81, "Recall@1": 8.85, "Recall@2": 15.21, "Recall@4": 27.92, "Recall@8": 42.37, "Recall@16": 55.12, "Recall@32": 71.19, "Recall@64": 84.19}, "raw": {"Precision@1": "14.38", "Precision@2": "13.55", "Precision@4": "12.34", "Precision@8": "9.03", "Precision@16": "6.06", "Precision@32": "4.17", "Precision@64": "2.81", "Recall@1": "8.85", "Recall@2": "15.21", "Recall@4": "27.92", "Recall@8": "42.37", "Recall@16": "55.12", "Recall@32": "71.19", "Recall@64": "84.19"}}, {"model": "ContractNLI", "color": "var(--violet)", "tag": "C", "vals": {"Precision@1": 6.63, "Precision@2": 5.29, "Precision@4": 3.89, "Precision@8": 2.81, "Precision@16": 1.98, "Precision@32": 1.29, "Precision@64": 0.9, "Recall@1": 7.63, "Recall@2": 11.33, "Recall@4": 17.34, "Recall@8": 24.99, "Recall@16": 35.8, "Recall@32": 46.57, "Recall@64": 61.72}, "raw": {"Precision@1": "6.63", "Precision@2": "5.29", "Precision@4": "3.89", "Precision@8": "2.81", "Precision@16": "1.98", "Precision@32": "1.29", "Precision@64": "0.90", "Recall@1": "7.63", "Recall@2": "11.33", "Recall@4": "17.34", "Recall@8": "24.99", "Recall@16": "35.80", "Recall@32": "46.57", "Recall@64": "61.72"}}, {"model": "MAUD", "color": "var(--ggreen)", "tag": "M", "vals": {"Precision@1": 2.65, "Precision@2": 1.77, "Precision@4": 1.96, "Precision@8": 1.4, "Precision@16": 1.39, "Precision@32": 1.15, "Precision@64": 0.82, "Recall@1": 1.65, "Recall@2": 2.09, "Recall@4": 4.59, "Recall@8": 6.18, "Recall@16": 12.93, "Recall@32": 21.04, "Recall@64": 28.28}, "raw": {"Precision@1": "2.65", "Precision@2": "1.77", "Precision@4": "1.96", "Precision@8": "1.40", "Precision@16": "1.39", "Precision@32": "1.15", "Precision@64": "0.82", "Recall@1": "1.65", "Recall@2": "2.09", "Recall@4": "4.59", "Recall@8": "6.18", "Recall@16": "12.93", "Recall@32": "21.04", "Recall@64": "28.28"}}, {"model": "CUAD", "color": "var(--blue)", "tag": "C", "vals": {"Precision@1": 1.97, "Precision@2": 4.03, "Precision@4": 4.83, "Precision@8": 4.2, "Precision@16": 2.94, "Precision@32": 1.99, "Precision@64": 1.25, "Recall@1": 1.62, "Recall@2": 8.11, "Recall@4": 17.72, "Recall@8": 31.68, "Recall@16": 44.38, "Recall@32": 60.04, "Recall@64": 74.7}, "raw": {"Precision@1": "1.97", "Precision@2": "4.03", "Precision@4": "4.83", "Precision@8": "4.20", "Precision@16": "2.94", "Precision@32": "1.99", "Precision@64": "1.25", "Recall@1": "1.62", "Recall@2": "8.11", "Recall@4": "17.72", "Recall@8": "31.68", "Recall@16": "44.38", "Recall@32": "60.04", "Recall@64": "74.70"}}, {"model": "ALL", "color": "var(--pink)", "tag": "A", "vals": {"Precision@1": 6.41, "Precision@2": 6.16, "Precision@4": 5.76, "Precision@8": 4.36, "Precision@16": 3.09, "Precision@32": 2.15, "Precision@64": 1.45, "Recall@1": 4.94, "Recall@2": 9.19, "Recall@4": 16.9, "Recall@8": 26.3, "Recall@16": 37.06, "Recall@32": 49.71, "Recall@64": 62.22}, "raw": {"Precision@1": "6.41", "Precision@2": "6.16", "Precision@4": "5.76", "Precision@8": "4.36", "Precision@16": "3.09", "Precision@32": "2.15", "Precision@64": "1.45", "Recall@1": "4.94", "Recall@2": "9.19", "Recall@4": "16.90", "Recall@8": "26.30", "Recall@16": "37.06", "Recall@32": "49.71", "Recall@64": "62.22"}}]}, {"id": "score2", "defaultMetric": "Recall@64", "metrics": [{"key": "Precision@1", "name": "Precision@1", "dec": 1, "hib": true}, {"key": "Precision@2", "name": "Precision@2", "dec": 1, "hib": true}, {"key": "Precision@4", "name": "Precision@4", "dec": 1, "hib": true}, {"key": "Precision@8", "name": "Precision@8", "dec": 1, "hib": true}, {"key": "Precision@16", "name": "Precision@16", "dec": 1, "hib": true}, {"key": "Precision@32", "name": "Precision@32", "dec": 1, "hib": true}, {"key": "Precision@64", "name": "Precision@64", "dec": 1, "hib": true}, {"key": "Recall@1", "name": "Recall@1", "dec": 1, "hib": true}, {"key": "Recall@2", "name": "Recall@2", "dec": 1, "hib": true}, {"key": "Recall@4", "name": "Recall@4", "dec": 1, "hib": true}, {"key": "Recall@8", "name": "Recall@8", "dec": 1, "hib": true}, {"key": "Recall@16", "name": "Recall@16", "dec": 1, "hib": true}, {"key": "Recall@32", "name": "Recall@32", "dec": 1, "hib": true}, {"key": "Recall@64", "name": "Recall@64", "dec": 1, "hib": true}], "rows": [{"model": "PrivacyQA", "color": "var(--clay)", "tag": "P", "vals": {"Precision@1": 14.38, "Precision@2": 13.55, "Precision@4": 12.34, "Precision@8": 9.02, "Precision@16": 6.06, "Precision@32": 4.17, "Precision@64": 2.81, "Recall@1": 8.85, "Recall@2": 15.21, "Recall@4": 27.92, "Recall@8": 42.37, "Recall@16": 55.12, "Recall@32": 71.19, "Recall@64": 84.19}, "raw": {"Precision@1": "14.38", "Precision@2": "13.55", "Precision@4": "12.34", "Precision@8": "9.02", "Precision@16": "6.06", "Precision@32": "4.17", "Precision@64": "2.81", "Recall@1": "8.85", "Recall@2": "15.21", "Recall@4": "27.92", "Recall@8": "42.37", "Recall@16": "55.12", "Recall@32": "71.19", "Recall@64": "84.19"}}, {"model": "ContractNLI", "color": "var(--violet)", "tag": "C", "vals": {"Precision@1": 6.63, "Precision@2": 5.28, "Precision@4": 3.89, "Precision@8": 2.81, "Precision@16": 1.98, "Precision@32": 1.29, "Precision@64": 0.9, "Recall@1": 7.63, "Recall@2": 11.34, "Recall@4": 17.34, "Recall@8": 24.99, "Recall@16": 35.8, "Recall@32": 46.57, "Recall@64": 61.72}, "raw": {"Precision@1": "6.63", "Precision@2": "5.28", "Precision@4": "3.89", "Precision@8": "2.81", "Precision@16": "1.98", "Precision@32": "1.29", "Precision@64": "0.90", "Recall@1": "7.63", "Recall@2": "11.34", "Recall@4": "17.34", "Recall@8": "24.99", "Recall@16": "35.80", "Recall@32": "46.57", "Recall@64": "61.72"}}, {"model": "MAUD", "color": "var(--ggreen)", "tag": "M", "vals": {"Precision@1": 2.64, "Precision@2": 1.77, "Precision@4": 1.96, "Precision@8": 1.4, "Precision@16": 1.38, "Precision@32": 1.15, "Precision@64": 0.82, "Recall@1": 1.65, "Recall@2": 2.09, "Recall@4": 5.59, "Recall@8": 6.18, "Recall@16": 12.93, "Recall@32": 21.04, "Recall@64": 28.28}, "raw": {"Precision@1": "2.64", "Precision@2": "1.77", "Precision@4": "1.96", "Precision@8": "1.40", "Precision@16": "1.38", "Precision@32": "1.15", "Precision@64": "0.82", "Recall@1": "1.65", "Recall@2": "2.09", "Recall@4": "5.59", "Recall@8": "6.18", "Recall@16": "12.93", "Recall@32": "21.04", "Recall@64": "28.28"}}, {"model": "CUAD", "color": "var(--blue)", "tag": "C", "vals": {"Precision@1": 1.97, "Precision@2": 4.03, "Precision@4": 4.83, "Precision@8": 4.2, "Precision@16": 2.94, "Precision@32": 1.99, "Precision@64": 1.25, "Recall@1": 1.62, "Recall@2": 8.11, "Recall@4": 17.72, "Recall@8": 31.68, "Recall@16": 44.38, "Recall@32": 60.04, "Recall@64": 74.7}, "raw": {"Precision@1": "1.97", "Precision@2": "4.03", "Precision@4": "4.83", "Precision@8": "4.20", "Precision@16": "2.94", "Precision@32": "1.99", "Precision@64": "1.25", "Recall@1": "1.62", "Recall@2": "8.11", "Recall@4": "17.72", "Recall@8": "31.68", "Recall@16": "44.38", "Recall@32": "60.04", "Recall@64": "74.70"}}, {"model": "ALL", "color": "var(--pink)", "tag": "A", "vals": {"Precision@1": 6.41, "Precision@2": 6.16, "Precision@4": 5.76, "Precision@8": 4.36, "Precision@16": 3.09, "Precision@32": 2.15, "Precision@64": 1.45, "Recall@1": 4.94, "Recall@2": 9.19, "Recall@4": 16.9, "Recall@8": 26.3, "Recall@16": 37.05, "Recall@32": 49.71, "Recall@64": 62.22}, "raw": {"Precision@1": "6.41", "Precision@2": "6.16", "Precision@4": "5.76", "Precision@8": "4.36", "Precision@16": "3.09", "Precision@32": "2.15", "Precision@64": "1.45", "Recall@1": "4.94", "Recall@2": "9.19", "Recall@4": "16.90", "Recall@8": "26.30", "Recall@16": "37.05", "Recall@32": "49.71", "Recall@64": "62.22"}}]}, {"id": "score3", "defaultMetric": "Recall@64", "metrics": [{"key": "Precision@1", "name": "Precision@1", "dec": 1, "hib": true}, {"key": "Precision@2", "name": "Precision@2", "dec": 1, "hib": true}, {"key": "Precision@4", "name": "Precision@4", "dec": 1, "hib": true}, {"key": "Precision@8", "name": "Precision@8", "dec": 1, "hib": true}, {"key": "Precision@16", "name": "Precision@16", "dec": 1, "hib": true}, {"key": "Precision@32", "name": "Precision@32", "dec": 1, "hib": true}, {"key": "Precision@64", "name": "Precision@64", "dec": 1, "hib": true}, {"key": "Recall@1", "name": "Recall@1", "dec": 1, "hib": true}, {"key": "Recall@2", "name": "Recall@2", "dec": 1, "hib": true}, {"key": "Recall@4", "name": "Recall@4", "dec": 1, "hib": true}, {"key": "Recall@8", "name": "Recall@8", "dec": 1, "hib": true}, {"key": "Recall@16", "name": "Recall@16", "dec": 1, "hib": true}, {"key": "Recall@32", "name": "Recall@32", "dec": 1, "hib": true}, {"key": "Recall@64", "name": "Recall@64", "dec": 1, "hib": true}], "rows": [{"model": "PrivacyQA", "color": "var(--clay)", "tag": "P", "vals": {"Precision@1": 13.94, "Precision@2": 15.91, "Precision@4": 13.32, "Precision@8": 9.57, "Precision@16": 6.88, "Precision@32": 4.68, "Precision@64": 3.28, "Recall@1": 7.32, "Recall@2": 16.12, "Recall@4": 25.65, "Recall@8": 35.6, "Recall@16": 51.87, "Recall@32": 64.98, "Recall@64": 79.61}, "raw": {"Precision@1": "13.94", "Precision@2": "15.91", "Precision@4": "13.32", "Precision@8": "9.57", "Precision@16": "6.88", "Precision@32": "4.68", "Precision@64": "3.28", "Recall@1": "7.32", "Recall@2": "16.12", "Recall@4": "25.65", "Recall@8": "35.60", "Recall@16": "51.87", "Recall@32": "64.98", "Recall@64": "79.61"}}, {"model": "ContractNLI", "color": "var(--violet)", "tag": "C", "vals": {"Precision@1": 5.08, "Precision@2": 5.59, "Precision@4": 5.04, "Precision@8": 3.67, "Precision@16": 2.52, "Precision@32": 1.75, "Precision@64": 1.17, "Recall@1": 4.91, "Recall@2": 9.33, "Recall@4": 16.09, "Recall@8": 25.83, "Recall@16": 35.04, "Recall@32": 46.9, "Recall@64": 62.97}, "raw": {"Precision@1": "5.08", "Precision@2": "5.59", "Precision@4": "5.04", "Precision@8": "3.67", "Precision@16": "2.52", "Precision@32": "1.75", "Precision@64": "1.17", "Recall@1": "4.91", "Recall@2": "9.33", "Recall@4": "16.09", "Recall@8": "25.83", "Recall@16": "35.04", "Recall@32": "46.90", "Recall@64": "62.97"}}, {"model": "MAUD", "color": "var(--ggreen)", "tag": "M", "vals": {"Precision@1": 1.94, "Precision@2": 2.63, "Precision@4": 2.05, "Precision@8": 1.77, "Precision@16": 1.79, "Precision@32": 1.55, "Precision@64": 1.12, "Recall@1": 0.52, "Recall@2": 2.48, "Recall@4": 4.39, "Recall@8": 7.24, "Recall@16": 14.03, "Recall@32": 22.6, "Recall@64": 31.46}, "raw": {"Precision@1": "1.94", "Precision@2": "2.63", "Precision@4": "2.05", "Precision@8": "1.77", "Precision@16": "1.79", "Precision@32": "1.55", "Precision@64": "1.12", "Recall@1": "0.52", "Recall@2": "2.48", "Recall@4": "4.39", "Recall@8": "7.24", "Recall@16": "14.03", "Recall@32": "22.60", "Recall@64": "31.46"}}, {"model": "CUAD", "color": "var(--blue)", "tag": "C", "vals": {"Precision@1": 3.53, "Precision@2": 4.18, "Precision@4": 6.18, "Precision@8": 5.06, "Precision@16": 3.93, "Precision@32": 2.74, "Precision@64": 1.66, "Recall@1": 3.17, "Recall@2": 7.33, "Recall@4": 18.26, "Recall@8": 28.67, "Recall@16": 42.5, "Recall@32": 55.66, "Recall@64": 70.19}, "raw": {"Precision@1": "3.53", "Precision@2": "4.18", "Precision@4": "6.18", "Precision@8": "5.06", "Precision@16": "3.93", "Precision@32": "2.74", "Precision@64": "1.66", "Recall@1": "3.17", "Recall@2": "7.33", "Recall@4": "18.26", "Recall@8": "28.67", "Recall@16": "42.50", "Recall@32": "55.66", "Recall@64": "70.19"}}, {"model": "ALL", "color": "var(--pink)", "tag": "A", "vals": {"Precision@1": 6.13, "Precision@2": 7.08, "Precision@4": 6.65, "Precision@8": 5.02, "Precision@16": 3.78, "Precision@32": 2.68, "Precision@64": 1.81, "Recall@1": 3.98, "Recall@2": 8.82, "Recall@4": 16.1, "Recall@8": 24.34, "Recall@16": 35.86, "Recall@32": 47.54, "Recall@64": 61.06}, "raw": {"Precision@1": "6.13", "Precision@2": "7.08", "Precision@4": "6.65", "Precision@8": "5.02", "Precision@16": "3.78", "Precision@32": "2.68", "Precision@64": "1.81", "Recall@1": "3.98", "Recall@2": "8.82", "Recall@4": "16.10", "Recall@8": "24.34", "Recall@16": "35.86", "Recall@32": "47.54", "Recall@64": "61.06"}}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('page-data').textContent);
+const $=s=>document.querySelector(s);
+function fmt(v,d){return v==null?'—':Number(v).toFixed(d);}
+function drawSection(sec, metricKey){
+  const m = sec.metrics.find(x=>x.key===metricKey) || sec.metrics[0];
+  const rows = sec.rows.filter(r=>r.vals[m.key]!=null).slice()
+      .sort((a,b)=> m.hib ? b.vals[m.key]-a.vals[m.key] : a.vals[m.key]-b.vals[m.key]);
+  const max = Math.max(...rows.map(r=>Math.abs(r.vals[m.key])), 1e-9);
+  const ct = document.getElementById('ct-'+sec.id);
+  if(ct) ct.textContent = DATA.title+': '+m.name;
+  const gl=[0,25,50,75,100].map(p=>`<div class="gl" style="bottom:${p}%"></div>`).join("");
+  document.getElementById('vchart-'+sec.id).innerHTML = gl + rows.map(r=>`
+    <div class="vbar"><span class="v num">${(r.raw&&r.raw[m.key])||fmt(r.vals[m.key],m.dec)}</span>
+      <div class="col" style="height:${(Math.abs(r.vals[m.key])/max*100).toFixed(1)}%;background:${r.color}"></div></div>`).join("");
+  document.getElementById('xaxis-'+sec.id).innerHTML = rows.map(r=>`
+    <div class="xt"><span class="plogo" style="background:${r.color}">${r.tag}</span><span class="lb">${r.model}</span></div>`).join("");
+}
+DATA.sections.forEach(sec=>{
+  drawSection(sec, sec.defaultMetric);
+  const seg = document.querySelector('[data-seg="'+sec.id+'"]');
+  if(seg) seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    [...seg.children].forEach(x=>x.setAttribute('aria-selected', x===b));
+    drawSection(sec, b.dataset.metric);});
+});
+// scroll-spy
+const links=[...document.querySelectorAll('.side a')];
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+// theme
+$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');
+  const mq=matchMedia('(prefers-color-scheme:dark)').matches;
+  document.documentElement.setAttribute('data-theme', cur?(cur==='dark'?'light':'dark'):(mq?'light':'dark'));};
+</script>
+</body>
+</html>

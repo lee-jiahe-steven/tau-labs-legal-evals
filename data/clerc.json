@@ -1,0 +1,130 @@
+{
+  "slug": "clerc",
+  "title": "CLERC",
+  "paper": {
+    "arxiv_id": "2406.17186",
+    "title": "CLERC: A Dataset for Legal Case Retrieval and Retrieval-Augmented Analysis Generation",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2406.17186",
+    "authors_short": "Hou et al."
+  },
+  "task": {
+    "one_liner": "A large-scale legal case law dataset for benchmarking long-context citation retrieval and retrieval-augmented legal analysis generation.",
+    "description": "CLERC (Case Law Evaluation and Retrieval Corpus) is built from the Caselaw Access Project (CAP), containing over 1.84M U.S. federal case documents with 20.7M citations. It supports two tasks: (1) case retrieval, where a query is a paragraph of legal analysis with its central case citation removed, and a system must retrieve the cited document/passage from a large collection, and (2) retrieval-augmented legal analysis generation, where a model is given the preceding text of a case document plus the texts of cited precedents and must generate the next analytical paragraph, which is compared to the gold paragraph.",
+    "background": "Legal professionals writing analyses (motions, briefs) must locate relevant precedents from millions of cases and weave them into persuasive, citation-supported argumentation, which is time-consuming. Existing legal retrieval services (WestLaw, LexisNexis) are proprietary and expensive, and prior public legal NLP datasets are either non-U.S., small-scale, or do not jointly address retrieval and generation. CLERC was built with input from legal professionals to formulate a case retrieval and RAG-based analysis generation benchmark that is both realistic for legal practice and computationally tractable, using the large open-source CAP corpus of federal case law.",
+    "methodology": "Construction: raw case documents from CAP (federal case law through Sept 21, 2021) are concatenated across opinion types to form CLERC/doc (1.84M documents, avg. 2279 words), then split into overlapping 350-word chunks with a 175-word sliding window to form CLERC/passage (23.7M passages) for retrieval. For retrieval, queries are built by taking a 300-word window centered on a case citation found via the eyecite parser and Bluebook-based heuristics, then removing citation text; queries are categorized as direct/indirect (whether the removed citation is a direct quote) and single-removed/all-removed (whether only the central citation or all citations in the window are masked), yielding 2851 indirect single-removed (ISR) queries used for the main retrieval evaluation (chosen as the easiest/most representative query type per an ablation in Table 2). For generation, CLERC/generation (~6k passages, 1k test instances) is built by sampling analytical paragraphs (with >=2 case citations) from the last third of a document's paragraphs (excluding the final two), using the preceding text plus salient passages of cited cases (selected via RankLLaMA) as input, and the actual paragraph as the generation reference. Evaluation: retrieval is evaluated with Recall@10/100/1000 and nDCG@10 across sparse (BM25), late-interaction (ColBERTv2, Jina-ColBERT), bi-encoder (DPR, BGE, E5, Contriever), and fine-tuned (BERT-base DPR, LegalBERT DPR) models, all fine-tuned/tested on CLERC/doc and CLERC/passage. Generation is evaluated with ROUGE-1/2/L F-scores, BARTScore, and citation-faithfulness metrics (Citation Recall, Citation Precision, and a newly proposed Citation False Positive rate) computed by comparing citations in generated text against the citations that should be present (and, for CFP, against citations appearing anywhere in the preceding context), for GPT-4o, Llama-3-8B-Instruct, Mistral-7B-Instruct-v0.3, and Gemma-1.1-7b-it, both with and without being given the text of cited cases.",
+    "task_type": "retrieval"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/abehou/CLERC",
+    "used_path": "data/",
+    "notes": "Local data/ directory is a git checkout of the official CLERC repo (origin: https://github.com/abehou/CLERC, also mirrored at https://github.com/bohanhou14/CLERC per the paper). Contains retrieval/src/ (dataset construction pipeline: process_raw, build_collections, build_queries, filter_queries, build_qrels) and generation/ (run.py, evaluate.py, legal_generation/ package) matching the paper's described construction and evaluation setup. No experiment code was re-run; all metric values below are copied verbatim from the paper's tables."
+  },
+  "metrics": [
+    {
+      "name": "Recall@10",
+      "definition": "Fraction of queries for which the relevant (correctly cited) document/passage is retrieved within the top 10 results, evaluated on 2851 indirect single-removed (ISR) queries against the CLERC/doc and CLERC/passage collections.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Recall@100",
+      "definition": "Fraction of queries for which the relevant document/passage is retrieved within the top 100 results.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Recall@1K",
+      "definition": "Fraction of queries for which the relevant document/passage is retrieved within the top 1000 results; the paper's headline retrieval statistic (e.g., 'zero-shot IR models only achieve 48.3% recall@1000').",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "nDCG@10",
+      "definition": "Normalized Discounted Cumulative Gain at rank 10, measuring ranked retrieval quality of the top 10 results against the relevant document/passage.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "ROUGE-1 (R1)",
+      "definition": "ROUGE-1 F-score (x100) between generated and gold analytical paragraph, measuring unigram overlap.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "ROUGE-2 (R2)",
+      "definition": "ROUGE-2 F-score (x100) between generated and gold analytical paragraph, measuring bigram overlap.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "ROUGE-L (RL)",
+      "definition": "ROUGE-L F-score (x100) between generated and gold analytical paragraph, measuring longest common subsequence overlap.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "BARTScore (BF)",
+      "definition": "BARTScore (Yuan et al. 2021) between generated and gold analytical paragraph, a model-based generation quality score.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Citation Recall (CR)",
+      "definition": "CR = (# generated citations that are in the relevant citation set C_r) / |C_r| (x100). Measures the fraction of relevant citations that were successfully generated.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Citation Precision (CP)",
+      "definition": "CP = (# generated citations that are in the relevant citation set C_r) / M, where M is the total number of citations generated (x100). Measures the fraction of generated citations that are relevant.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Citation False Positive rate (CFP)",
+      "definition": "CFP = 1 - (# generated citations that are either in C_r or appear as a substring somewhere in the preceding text p_1..p_{t-1}) / M (x100). Measures the fraction of generated citations that are hallucinated, i.e., come from sources not listed anywhere in the input.",
+      "primary": false,
+      "higher_is_better": false
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Retrieval results on CLERC/doc and CLERC/passage",
+      "source_location": "Table 3 (tab:ret-main), main body, Section 4.1.3",
+      "columns": ["Type", "Params", "Length", "Model", "R@10", "R@100", "R@1K", "nDCG@10"],
+      "rows": [
+        {"Type": "Sparse", "Params": "N/A", "Length": "N/A", "Model": "BM25", "R@10": "11.7", "R@100": "27.8", "R@1K": "48.3", "nDCG@10": "5.40"},
+        {"Type": "Late Interaction", "Params": "110M", "Length": "512", "Model": "ColBERTv2", "R@10": "2.2", "R@100": "7.1", "R@1K": "17.6", "nDCG@10": "1.05"},
+        {"Type": "Late Interaction", "Params": "110M", "Length": "2048", "Model": "Jina-ColBERT-v1-en", "R@10": "2.1", "R@100": "5.8", "R@1K": "14.2", "nDCG@10": "1.15"},
+        {"Type": "Late Interaction", "Params": "110M", "Length": "4096", "Model": "Jina-ColBERT-v1-en", "R@10": "2.2", "R@100": "6.9", "R@1K": "16.1", "nDCG@10": "1.19"},
+        {"Type": "Bi-Encoders", "Params": "110M", "Length": "512", "Model": "DPR", "R@10": "4.9", "R@100": "13.1", "R@1K": "26.2", "nDCG@10": "2.24"},
+        {"Type": "Bi-Encoders", "Params": "110M", "Length": "512", "Model": "BGE En v1.5", "R@10": "7.7", "R@100": "23.2", "R@1K": "42.4", "nDCG@10": "3.43"},
+        {"Type": "Bi-Encoders", "Params": "110M", "Length": "512", "Model": "E5 v2", "R@10": "8.4", "R@100": "24.3", "R@1K": "42.3", "nDCG@10": "3.67"},
+        {"Type": "Bi-Encoders", "Params": "110M", "Length": "512", "Model": "Contriever-MSMarco", "R@10": "9.3", "R@100": "24.8", "R@1K": "41.4", "nDCG@10": "4.22"},
+        {"Type": "Fine-Tuned", "Params": "110M", "Length": "512", "Model": "ft-DPR", "R@10": "18.6", "R@100": "40.9", "R@1K": "63.1", "nDCG@10": "11.59"},
+        {"Type": "Fine-Tuned", "Params": "110M", "Length": "512", "Model": "ft-LegalBERT DPR", "R@10": "23.2", "R@100": "46.9", "R@1K": "68.5", "nDCG@10": "14.67"}
+      ]
+    },
+    {
+      "label": "Analysis generation results on CLERC/generation",
+      "source_location": "Table 4 (tab:arg-gen-res), main body, Section 4.2.3",
+      "columns": ["Model", "R1x100", "R2x100", "RLx100", "BF", "CRx100", "CPx100", "CFPx100"],
+      "rows": [
+        {"Model": "Mistral-7B-v0.3", "R1x100": "23.78 / 18.48", "R2x100": "8.00 / 4.63", "RLx100": "21.89 / 16.78", "BF": "-3.35 / -3.57", "CRx100": "42.67 / 0.32", "CPx100": "32.65 / 0.70", "CFPx100": "5.27 / 25.28"},
+        {"Model": "gemma-1.1-7b-it", "R1x100": "18.33 / 16.82", "R2x100": "5.28 / 3.99", "RLx100": "16.70 / 14.81", "BF": "-3.71 / -3.62", "CRx100": "37.22 / 0.00", "CPx100": "36.59 / 0.00", "CFPx100": "4.34 / 84.62"},
+        {"Model": "GPT-4o", "R1x100": "26.82 / 19.87", "R2x100": "10.04 / 5.56", "RLx100": "24.89 / 17.93", "BF": "-3.33 / -3.64", "CRx100": "89.87 / 3.28", "CPx100": "52.84 / 7.66", "CFPx100": "6.41 / 71.49"},
+        {"Model": "Llama-3", "R1x100": "25.16 / 18.68", "R2x100": "8.91 / 4.68", "RLx100": "23.42 / 16.86", "BF": "-3.16 / -3.48", "CRx100": "62.64 / 0.07", "CPx100": "33.41 / 0.84", "CFPx100": "4.60 / 7.17"},
+        {"Model": "Avg Score", "R1x100": "18.55", "R2x100": "4.73", "RLx100": "16.71", "BF": "-3.52", "CRx100": "0.84", "CPx100": "2.13", "CFPx100": "40.64"},
+        {"Model": "Avg Score + ref", "R1x100": "23.50", "R2x100": "7.96", "RLx100": "21.70", "BF": "-3.38", "CRx100": "54.88", "CPx100": "36.39", "CFPx100": "5.13"},
+        {"Model": "Avg Gain (%)", "R1x100": "+ 26.63", "R2x100": "+ 68.08", "RLx100": "+ 29.87", "BF": "+ 3.98", "CRx100": "+ 6471.43", "CPx100": "+ 1603.76", "CFPx100": "- 87.37"}
+      ]
+    }
+  ],
+  "extraction_notes": "CLERC has two headline tables treated as the main results: Table 3 (tab:ret-main, retrieval on CLERC/doc and CLERC/passage with Recall@10/100/1000 and nDCG@10, using 2851 indirect single-removed queries) and Table 4 (tab:arg-gen-res, analysis generation on CLERC/generation with ROUGE F-scores, BARTScore, and citation faithfulness metrics CR/CP/CFP). Both are explicitly the 'Main Results' sections of the paper (4.1.3 and 4.2.3); the retrieval ablation over query types (Table 2, tab:retrieval-abla), the query-length ablation (Figure 3), the direct-quote retrieval experiment (Table 5, tab:dq-res, Appendix), and the cross-encoder reranking experiment (Table 6, table:cross_encoders, Appendix) were excluded as ablations/appendix material per instructions. In Table 4, each generation metric cell reports two numbers separated by '/': the left value is with the full prompt (previous text + texts of cited cases), and the right value is the ablation without cited case texts (previous text only) — both are copied verbatim as printed since the paper presents them as a single cell per model/metric. Recall@1K was chosen as the primary metric because the paper's abstract and main narrative single it out as the headline retrieval statistic ('zero-shot IR models only achieve 48.3% recall@1000'); no single primary metric was designated for generation since the paper frames GPT-4o as best on ROUGE/CP/CR but worst on hallucination (CFP), an explicit tradeoff rather than a single ranking metric.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": true
+  }
+}

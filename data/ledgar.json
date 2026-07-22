@@ -1,0 +1,141 @@
+{
+  "slug": "ledgar",
+  "title": "LEDGAR",
+  "paper": {
+    "arxiv_id": "",
+    "title": "LEDGAR: A Large-Scale Multilabel Corpus for Text Classification of Legal Provisions in Contracts",
+    "year": 2020,
+    "url": "https://aclanthology.org/2020.lrec-1.155/",
+    "authors_short": "Tuggener et al."
+  },
+  "task": {
+    "one_liner": "Multilabel classification of individual contract provisions (clauses) into legal topic labels extracted from SEC EDGAR Exhibit-10 filings.",
+    "description": "LEDGAR (Labeled EDGAR) is a large-scale multilabel corpus of legal provisions (clauses) extracted from Exhibit-10 material contracts filed with the US Securities and Exchange Commission (SEC). Each provision is paired with one or more topic labels (e.g. 'Governing Law', 'Termination', 'Indemnification') that were scraped from the heading text preceding the provision in the source contract. The paper evaluates automatic provision classification on several labelset subsets sampled from the full corpus, plus a transfer experiment to out-of-domain, proprietarily-annotated NDA text.",
+    "background": "Legal NLP is a young field that lacks resources for text classification of legal documents. Contractual provisions are a central unit of analysis in legal studies -- each provision is treated as a distinct legal speech act -- yet no freely available, large-scale corpus existed for classifying provisions by their legal topic/type. Separately, large-scale ('extreme') multilabel text classification, where labelsets contain thousands of labels, was an emerging research area lacking realistic, naturally-occurring benchmarks outside a few domains (e.g. EU legislation in Chalkidis et al. 2019). LEDGAR was built to fill both gaps: it provides a free, large corpus (100M+ tokens, ~848K provisions from 60K+ contracts) with a naturally-occurring large labelset (12K+ raw labels), useful both for Legal NLP and for large-scale/extreme multilabel classification research.",
+    "methodology": "The authors crawled all Exhibit-10 contracts filed on SEC EDGAR from 2016-2019 (117,578 contracts), heuristically scraped provision text along with its heading (used as label), then cleaned and de-duplicated the data and pruned rare/noisy labels, yielding a base corpus of over 12,000 labels and about 848,000 labeled provisions. Because the raw labelset is too large and sparse for practical classifier training, the authors constructed four labelset subsets used for the headline classification experiments (Table 4): 'proto' (Prototypical) -- the 13 most frequent labels, approximating the average number of provisions per contract, 110,156 provisions; 'freq100' -- all labels occurring at least 100 times, 1,442 labels, 625,519 provisions; 'leaves' -- labels decomposed into leaf nodes of an automatically extracted label hierarchy/DAG, 945 leaf labels, 832,513 provisions; and 'NDA provisions' -- 46 labels typically found in non-disclosure agreements, 110,082 provisions, selected to support a later transfer experiment. Each subset uses a random 70/10/20 train/dev/test split. Classifiers compared are: a rule-based Label-name baseline (matches label names directly in provision text), LogReg (unigram TF-IDF + one logistic regression classifier per label), BoW+MLP (fastText/MUSE word embeddings averaged into bag-of-words vectors, fed to a 2-layer MLP with sigmoid output), BoW+MLP+Attn (same but with an attention layer weighting token embeddings before averaging), and DistilBERT (fine-tuned with a sigmoid output layer for multilabel prediction, classification thresholds per label tuned over 0.1-0.9 to maximize per-label F1). Scoring (reference implementation in data/classification/utils.py) computes per-label precision/recall/F1 from multilabel binary predictions, then aggregates as Macro (label-averaged P/R, then F1 from the averaged P/R) and Micro (global TP/FP/FN pooled across labels, then F1 from pooled P/R) Recall, Precision, and F1. The paper additionally runs a separate zero-shot/transfer experiment (Table 6) applying the NDA-provisions classifiers to a proprietary, human-annotated NDA dataset, both zero-shot and after in-domain fine-tuning on the proprietary data.",
+    "task_type": "classification"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/dtuggener/LEDGAR_provision_classification",
+    "used_path": "data/",
+    "notes": "data/ is a git checkout of the official LEDGAR_provision_classification repository (origin=https://github.com/dtuggener/LEDGAR_provision_classification), confirmed via data/.git/config and README.md, which matches the paper's linked codebase. Contains corpus construction/cleaning scripts (corpus_cleaning.py, corpus_analysis_and_sampling.py, labelset_hierarchy.py, sec_crawler.py, sec_scraper.py) and classification/ (classification_baselines.py for LogReg, mlp_classifier.py / mlp_classifier_attention.py for BoW+MLP(+Attn), distilbert_baseline.py, and utils.py). utils.py's evaluate/scoring routine computes per-label precision/recall/F1, then Macro (mean P and mean R across labels, F1 from those means) and Micro (pooled TP/FP/FN across all labels, F1 from pooled P/R), matching the metric definitions used below. No experiments were run; code was only read to confirm scoring methodology."
+  },
+  "metrics": [
+    {
+      "name": "Micro F1",
+      "definition": "Harmonic mean of micro-averaged precision and recall, computed by pooling true positives, false positives, and false negatives across all labels before computing precision/recall (Micro Prec/Rec), then F1 from those pooled values.",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "Micro Recall",
+      "definition": "Recall computed from globally pooled true positives and false negatives across all labels (multilabel prediction).",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Micro Precision",
+      "definition": "Precision computed from globally pooled true positives and false positives across all labels (multilabel prediction).",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Macro F1",
+      "definition": "Harmonic mean of macro-averaged precision and recall: precision and recall are computed per label, averaged (unweighted) across all labels to obtain Macro Prec/Rec, and F1 is computed from those averages.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Macro Recall",
+      "definition": "Per-label recall averaged (unweighted) across all labels.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Macro Precision",
+      "definition": "Per-label precision averaged (unweighted) across all labels.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Prototypical (proto, 13 labels)",
+      "source_location": "Table 4, subtable 'proto'",
+      "columns": ["Model", "Macro Rec", "Macro Prec", "Macro F1", "Micro Rec", "Micro Prec", "Micro F1"],
+      "rows": [
+        {"Model": "Label name", "Macro Rec": 0.62, "Macro Prec": 0.64, "Macro F1": 0.63, "Micro Rec": 0.60, "Micro Prec": 0.60, "Micro F1": 0.60},
+        {"Model": "LogReg", "Macro Rec": 0.94, "Macro Prec": 0.91, "Macro F1": 0.92, "Micro Rec": 0.95, "Micro Prec": 0.92, "Micro F1": 0.93},
+        {"Model": "BoW+MLP", "Macro Rec": 0.93, "Macro Prec": 0.90, "Macro F1": 0.92, "Micro Rec": 0.94, "Micro Prec": 0.91, "Micro F1": 0.93},
+        {"Model": "BoW+MLP+Attn", "Macro Rec": 0.92, "Macro Prec": 0.93, "Macro F1": 0.93, "Micro Rec": 0.92, "Micro Prec": 0.94, "Micro F1": 0.93},
+        {"Model": "DistilBERT", "Macro Rec": 0.95, "Macro Prec": 0.94, "Macro F1": 0.94, "Micro Rec": 0.95, "Micro Prec": 0.95, "Micro F1": 0.95}
+      ]
+    },
+    {
+      "label": "Frequency >= 100 (freq100, 1,442 labels)",
+      "source_location": "Table 4, subtable 'freq100'",
+      "columns": ["Model", "Macro Rec", "Macro Prec", "Macro F1", "Micro Rec", "Micro Prec", "Micro F1"],
+      "rows": [
+        {"Model": "Label name", "Macro Rec": 0.41, "Macro Prec": 0.13, "Macro F1": 0.20, "Micro Rec": 0.49, "Micro Prec": 0.04, "Micro F1": 0.07},
+        {"Model": "LogReg", "Macro Rec": 0.75, "Macro Prec": 0.61, "Macro F1": 0.67, "Micro Rec": 0.78, "Micro Prec": 0.59, "Micro F1": 0.68},
+        {"Model": "BoW+MLP", "Macro Rec": 0.61, "Macro Prec": 0.72, "Macro F1": 0.66, "Micro Rec": 0.68, "Micro Prec": 0.70, "Micro F1": 0.69},
+        {"Model": "BoW+MLP+Attn", "Macro Rec": 0.61, "Macro Prec": 0.73, "Macro F1": 0.67, "Micro Rec": 0.69, "Micro Prec": 0.72, "Micro F1": 0.71},
+        {"Model": "DistilBERT", "Macro Rec": 0.63, "Macro Prec": 0.59, "Macro F1": 0.61, "Micro Rec": 0.67, "Micro Prec": 0.53, "Micro F1": 0.60}
+      ]
+    },
+    {
+      "label": "Leaf labels (leaves, 945 labels)",
+      "source_location": "Table 4, subtable 'leaves'",
+      "columns": ["Model", "Macro Rec", "Macro Prec", "Macro F1", "Micro Rec", "Micro Prec", "Micro F1"],
+      "rows": [
+        {"Model": "Label name", "Macro Rec": 0.58, "Macro Prec": 0.11, "Macro F1": 0.18, "Micro Rec": 0.60, "Micro Prec": 0.07, "Micro F1": 0.12},
+        {"Model": "LogReg", "Macro Rec": 0.76, "Macro Prec": 0.65, "Macro F1": 0.70, "Micro Rec": 0.76, "Micro Prec": 0.63, "Micro F1": 0.69},
+        {"Model": "BoW+MLP", "Macro Rec": 0.61, "Macro Prec": 0.72, "Macro F1": 0.66, "Micro Rec": 0.67, "Micro Prec": 0.71, "Micro F1": 0.69},
+        {"Model": "BoW+MLP+Attn", "Macro Rec": 0.64, "Macro Prec": 0.74, "Macro F1": 0.69, "Micro Rec": 0.70, "Micro Prec": 0.74, "Micro F1": 0.72},
+        {"Model": "DistilBERT", "Macro Rec": 0.58, "Macro Prec": 0.62, "Macro F1": 0.60, "Micro Rec": 0.73, "Micro Prec": 0.20, "Micro F1": 0.31}
+      ]
+    },
+    {
+      "label": "NDA provisions (46 labels)",
+      "source_location": "Table 4, subtable 'NDA provisions'",
+      "columns": ["Model", "Macro Rec", "Macro Prec", "Macro F1", "Micro Rec", "Micro Prec", "Micro F1"],
+      "rows": [
+        {"Model": "Label name", "Macro Rec": 0.14, "Macro Prec": 0.11, "Macro F1": 0.12, "Micro Rec": 0.23, "Micro Prec": 0.48, "Micro F1": 0.31},
+        {"Model": "LogReg", "Macro Rec": 0.84, "Macro Prec": 0.84, "Macro F1": 0.84, "Micro Rec": 0.94, "Micro Prec": 0.90, "Micro F1": 0.92},
+        {"Model": "BoW+MLP", "Macro Rec": 0.73, "Macro Prec": 0.83, "Macro F1": 0.78, "Micro Rec": 0.91, "Micro Prec": 0.92, "Micro F1": 0.92},
+        {"Model": "BoW+MLP+Attn", "Macro Rec": 0.77, "Macro Prec": 0.88, "Macro F1": 0.82, "Micro Rec": 0.93, "Micro Prec": 0.94, "Micro F1": 0.93},
+        {"Model": "DistilBERT", "Macro Rec": 0.74, "Macro Prec": 0.82, "Macro F1": 0.78, "Micro Rec": 0.92, "Micro Prec": 0.92, "Micro F1": 0.92}
+      ]
+    },
+    {
+      "label": "Proprietary NDA transfer, in-domain training (Table 6)",
+      "source_location": "Table 6, subtable 'NDA proprietary; in-domain training'",
+      "columns": ["Model", "Macro Rec", "Macro Prec", "Macro F1", "Micro Rec", "Micro Prec", "Micro F1"],
+      "rows": [
+        {"Model": "Label name", "Macro Rec": 0.06, "Macro Prec": 0.09, "Macro F1": 0.07, "Micro Rec": 0.05, "Micro Prec": 0.16, "Micro F1": 0.08},
+        {"Model": "LogReg", "Macro Rec": 0.61, "Macro Prec": 0.64, "Macro F1": 0.62, "Micro Rec": 0.75, "Micro Prec": 0.77, "Micro F1": 0.76},
+        {"Model": "BoW+MLP", "Macro Rec": 0.50, "Macro Prec": 0.59, "Macro F1": 0.54, "Micro Rec": 0.69, "Micro Prec": 0.74, "Micro F1": 0.72},
+        {"Model": "BoW+MLP+Attn", "Macro Rec": 0.51, "Macro Prec": 0.57, "Macro F1": 0.54, "Micro Rec": 0.66, "Micro Prec": 0.61, "Micro F1": 0.63},
+        {"Model": "DistilBERT", "Macro Rec": 0.34, "Macro Prec": 0.37, "Macro F1": 0.35, "Micro Rec": 0.60, "Micro Prec": 0.47, "Micro F1": 0.53}
+      ]
+    },
+    {
+      "label": "Proprietary NDA transfer, zero-shot (Table 6)",
+      "source_location": "Table 6, subtable 'NDA proprietary; zero-shot'",
+      "columns": ["Model", "Macro Rec", "Macro Prec", "Macro F1", "Micro Rec", "Micro Prec", "Micro F1"],
+      "rows": [
+        {"Model": "Label name", "Macro Rec": 0.06, "Macro Prec": 0.09, "Macro F1": 0.07, "Micro Rec": 0.05, "Micro Prec": 0.16, "Micro F1": 0.08},
+        {"Model": "LogReg", "Macro Rec": 0.47, "Macro Prec": 0.46, "Macro F1": 0.46, "Micro Rec": 0.57, "Micro Prec": 0.42, "Micro F1": 0.48},
+        {"Model": "BoW+MLP", "Macro Rec": 0.33, "Macro Prec": 0.43, "Macro F1": 0.37, "Micro Rec": 0.38, "Micro Prec": 0.55, "Micro F1": 0.45},
+        {"Model": "BoW+MLP+Attn", "Macro Rec": 0.37, "Macro Prec": 0.47, "Macro F1": 0.41, "Micro Rec": 0.44, "Micro Prec": 0.51, "Micro F1": 0.47},
+        {"Model": "DistilBERT", "Macro Rec": 0.44, "Macro Prec": 0.44, "Macro F1": 0.44, "Micro Rec": 0.55, "Micro Prec": 0.48, "Micro F1": 0.52}
+      ]
+    }
+  ],
+  "extraction_notes": "Headline classification results are reported in Table 4 ('Results of provision classification'), which is split into four subtables for the four labelset subsets used in the paper: proto (13 labels), freq100 (1,442 labels), leaves (945 labels), and NDA provisions (46 labels). All four are captured as separate result_tables entries since the paper presents them as parallel, equally-weighted headline benchmarks (no single subset is singled out as 'the' main one). A fifth and sixth table (Table 6, 'Classification results on proprietary NDA annotations') report a follow-up out-of-domain transfer experiment (in-domain fine-tuning vs. zero-shot) applying the NDA-provisions classifiers to a separately, proprietarily-annotated NDA corpus; these are included as additional headline tables from the main body (not an appendix/ablation) since the paper treats this transfer experiment as a core contribution (Section 4.4). All numeric values are copied verbatim as printed in the paper (2 decimal places, unitless proportions in [0,1], not percentages) via fulltext.txt; no values were recomputed or estimated. 'Label name' is a rule-based, non-learned baseline (checks whether the label name string occurs in the provision text) also reported by the paper in the same table alongside the trained classifiers. Micro F1 was chosen as the single primary metric per instructions and because the paper's own discussion foregrounds micro F1 as the key comparison point across classifiers (e.g. 'While micro F1-scores are comparable, LogReg features higher recall...'); Macro F1 is also prominently discussed (e.g. DistilBERT achieves the highest micro F1 in the zero-shot setting, while LogReg outperforms on macro F1) and is retained as a non-primary metric.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}

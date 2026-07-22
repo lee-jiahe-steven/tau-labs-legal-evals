@@ -1,0 +1,63 @@
+{
+  "slug": "maud",
+  "title": "MAUD",
+  "paper": {
+    "arxiv_id": "2301.00876",
+    "title": "MAUD: An Expert-Annotated Legal NLP Dataset for Merger Agreement Understanding",
+    "year": 2023,
+    "url": "https://aclanthology.org/2023.emnlp-main.1019/",
+    "authors_short": "Wang et al."
+  },
+  "task": {
+    "one_liner": "Multiple-choice reading comprehension over merger agreement excerpts, requiring models to pick the correct deal-point answer from expert-defined options across 92 M&A legal questions.",
+    "description": "MAUD (Merger Agreement Understanding Dataset) poses 'deal point' questions about clauses in merger agreements (e.g. what conditions permit a buyer to walk away, or what standard of 'knowledge' applies to a representation). For a given contract excerpt (the 'deal point text') and an associated deal point question, the model must select the correct answer(s) from a predefined, question-specific list of multiple-choice options written by legal experts. Several ABA-Study questions are multilabel, so the authors recast them as binary multiple-choice sub-questions, expanding 92 questions into 144 effective questions. Because answer distributions per question are often highly imbalanced, performance is scored per answer option and averaged, rather than with plain accuracy.",
+    "background": "Merger agreement review -- reading a target company's deal contract to identify negotiated conditions, closing risks, and protective provisions -- is a core, labor-intensive task for M&A lawyers, and prior legal NLP benchmarks (e.g. CUAD) covered only span extraction, not the nuanced categorical judgments attorneys must make about clause meaning. MAUD was built by the non-profit Atticus Project, based on the American Bar Association's 2021 Public Target Deal Points Study (a standardized survey of merger agreement provisions used by practicing M&A attorneys), to test whether NLP models can make these expert-level multiple-choice legal judgments and to serve as a realistic, high-stakes benchmark for specialized legal text understanding.",
+    "methodology": "Volunteer attorney annotators from the Atticus Project extracted 8,226 unique deal point text spans from 152 publicly filed merger agreements and labeled each with answers to the relevant subset of 92 ABA-Study deal point questions (grouped into 22 deal point types and 7 higher-level categories), yielding 39,231 question-answer examples (47,457 total annotations) across three constituent datasets: 'main' (20,623 examples with original extracted text), 'abridged' (14,928 examples with irrelevant substrings omitted from the same texts), and 'rare answers' (3,680 examples with expert-edited texts to cover underrepresented answers). Data is split into train/dev/test (stratified by question-answer pair, with abridged examples from the same contract kept in the same split as their main counterparts to avoid leakage). Baselines fine-tune pretrained Transformer LLMs (BERT, RoBERTa, LegalBERT, DeBERTa-v3, and BigBird for long inputs) either per-question (single-task) or with one classification head per question (multi-task) on truncated contract text (512 tokens, or up to 4,096 for BigBird). The primary metric is area under the precision-recall curve (AUPR): for each answer option, an AUPR is computed and the minority-class (rarer) AUPR is used per question to counter class imbalance; per-category scores average the per-question AUPR over all questions in that category, and the overall score is the mean AUPR over all 144 questions (not the mean of category scores), averaged over three training runs.",
+    "task_type": "multiple-choice"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/TheAtticusProject/maud",
+    "used_path": "repo/",
+    "notes": "Official repository from The Atticus Project, cloned shallow into maud/repo. Contains src/maud/eval_utils.py and src/maud/pr_curves.py implementing the minority-class AUPR scoring described in the paper, plus scripts/train.sh, scripts/train_multi.sh (single-task and multi-task fine-tuning) and scripts/evaluate.sh. No experiments were re-run; code was inspected only to confirm the scoring methodology."
+  },
+  "metrics": [
+    {
+      "name": "AUPR",
+      "definition": "Area under the precision-recall curve, computed per answer option and taken as the minority-class (rarer-answer) AUPR for each question; category scores are the mean AUPR over all questions in that category, and the overall score is the mean AUPR over all 144 effective questions (not the mean of category scores), averaged over three runs. Reported as a percentage.",
+      "primary": true,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Single-task AUPR by deal point category and fine-tuned model",
+      "source_location": "Table 3 (Section 4.2, Results)",
+      "columns": ["Model", "Conditions to Closing", "Deal Protections", "General Information", "Knowledge", "Material Adverse Effect", "Operating and Efforts Cov.", "Remedies", "Overall"],
+      "rows": [
+        {"Model": "Random", "Conditions to Closing": "20.4%", "Deal Protections": "17.2%", "General Information": "23.4%", "Knowledge": "18.8%", "Material Adverse Effect": "14.5%", "Operating and Efforts Cov.": "22.0%", "Remedies": "10.9%", "Overall": "16.8%"},
+        {"Model": "BERT", "Conditions to Closing": "41.7%", "Deal Protections": "53.8%", "General Information": "85.7%", "Knowledge": "75.6%", "Material Adverse Effect": "44.0%", "Operating and Efforts Cov.": "84.8%", "Remedies": "88.2%", "Overall": "52.6%"},
+        {"Model": "RoBERTa", "Conditions to Closing": "41.6%", "Deal Protections": "57.1%", "General Information": "81.7%", "Knowledge": "81.4%", "Material Adverse Effect": "47.7%", "Operating and Efforts Cov.": "85.7%", "Remedies": "94.3%", "Overall": "55.5%"},
+        {"Model": "LegalBERT", "Conditions to Closing": "32.0%", "Deal Protections": "58.6%", "General Information": "82.0%", "Knowledge": "71.6%", "Material Adverse Effect": "49.8%", "Operating and Efforts Cov.": "89.0%", "Remedies": "100%", "Overall": "55.9%"},
+        {"Model": "DeBERTa", "Conditions to Closing": "48.2%", "Deal Protections": "57.9%", "General Information": "87.2%", "Knowledge": "80.9%", "Material Adverse Effect": "48.8%", "Operating and Efforts Cov.": "86.9%", "Remedies": "96.6%", "Overall": "57.1%"},
+        {"Model": "BigBird", "Conditions to Closing": "46.6%", "Deal Protections": "58.0%", "General Information": "81.2%", "Knowledge": "81.0%", "Material Adverse Effect": "50.9%", "Operating and Efforts Cov.": "86.6%", "Remedies": "95.0%", "Overall": "57.8%"}
+      ]
+    },
+    {
+      "label": "Multi-task AUPR by deal point category and fine-tuned model",
+      "source_location": "Table 4 (Section 4.2, Results)",
+      "columns": ["Model", "Conditions to Closing", "Deal Protections", "General Information", "Knowledge", "Material Adverse Effect", "Operating and Efforts Cov.", "Remedies", "Overall"],
+      "rows": [
+        {"Model": "Random", "Conditions to Closing": "20.4%", "Deal Protections": "17.2%", "General Information": "23.4%", "Knowledge": "18.8%", "Material Adverse Effect": "14.5%", "Operating and Efforts Cov.": "22.0%", "Remedies": "10.9%", "Overall": "16.8%"},
+        {"Model": "RoBERTa", "Conditions to Closing": "40.3%", "Deal Protections": "48.6%", "General Information": "80.2%", "Knowledge": "68.3%", "Material Adverse Effect": "48.3%", "Operating and Efforts Cov.": "80.3%", "Remedies": "51.0%", "Overall": "51.4%"},
+        {"Model": "LegalBERT", "Conditions to Closing": "46.2%", "Deal Protections": "53.6%", "General Information": "74.8%", "Knowledge": "73.0%", "Material Adverse Effect": "50.7%", "Operating and Efforts Cov.": "87.3%", "Remedies": "83.6%", "Overall": "55.8%"},
+        {"Model": "DeBERTa", "Conditions to Closing": "46.2%", "Deal Protections": "53.0%", "General Information": "67.7%", "Knowledge": "71.8%", "Material Adverse Effect": "47.8%", "Operating and Efforts Cov.": "74.2%", "Remedies": "77.9%", "Overall": "53.0%"}
+      ]
+    }
+  ],
+  "extraction_notes": "The paper reports two main-body headline tables rather than a single overall summary: Table 3 (single-task fine-tuning, one model per question) and Table 4 (multi-task fine-tuning, one shared model with multiple heads); both are included since neither subsumes the other and neither is an appendix/ablation table. All cells copied verbatim as printed (percentages as strings, including 'Remedies'=100% for LegalBERT in Table 3). The single-task table's overall row is treated as the primary summary and BigBird achieves the paper's best reported overall AUPR (57.8%). Appendix tables (per-category F1 scores in Tables 7-8, main-vs-abridged breakdown in Table 6, dataset-size ablation in Figure 3, and the separate extraction-task Table 12) were excluded as ablations/appendix material. Random-baseline AUPR rows were kept since the paper prints them directly alongside model results in the same headline tables.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}

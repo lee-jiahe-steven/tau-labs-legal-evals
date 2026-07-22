@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContractNLI — tau labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+  <div class="mainnav">
+    <a href="index.html">Datasets</a><a href="index.html">Tasks</a><a href="index.html">Leaderboards</a><a href="index.html">About</a>
+  </div>
+  <div class="right">
+    <button class="btn dark">GitHub</button>
+    <button class="icobtn" title="Search">⌕</button>
+    <button class="icobtn" title="Share">⤴</button>
+  </div>
+</div></nav>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <a class="crumb" href="index.html">← All datasets</a>
+      <h1>ContractNLI Benchmark<br>Leaderboard</h1>
+      <p class="desc">ContractNLI poses, for each of 607 annotated non-disclosure agreements (NDAs), a fixed set of 17 hypotheses (e.g. &#x27;Some obligations of Agreement may survive termination.&#x27;). For every document-hypothesis pair, a system must (1) classify the relationship as Entailment, Contradiction, or NotMentioned (three-class document-level NLI), and (2) when the label is Entailment or Contradiction, identify the evidence for that decision as a multi-label set of spans (sentences or list items) within the contract. Evidence spans can be discontinuous and may occur pages apart. The 17 hypotheses are identical across train/dev/test splits, so the task is evaluated as a fixed, closed set of hypotheses applied to unseen contracts.</p>
+      <a class="seeex" href="#examples">See example tasks ↓</a>
+      <div class="metarow">
+        <span class="chip ok">Repo: official ✓</span>
+        <span class="chip">Task <b>entailment</b></span>
+        <span class="chip">Primary <b>Evidence mAP</b></span>
+        <span class="chip">Models <b>9</b></span>
+        <span class="chip">Koreeda &amp; Manning <b>2021</b></span>
+      </div>
+    </div>
+    <aside class="rel">
+      <div class="rh"><h3>Related Links</h3><span class="x">✕</span></div>
+      <div class="links">
+        <a class="pill" href="https://aclanthology.org/2021.findings-emnlp.164/"><span class="li"></span>ContractNLI paper (arXiv:2110.01799) <span class="ar">↗</span></a>
+        <a class="pill" href="https://github.com/stanfordnlp/contract-nli-bert"><span class="li"></span>stanfordnlp/contract-nli-bert <span class="ar">↗</span></a>
+      </div>
+    </aside>
+  </section>
+  <details class="disc" open>
+    <summary><h2>Background</h2><span class="x">✕</span></summary>
+    <div class="body"><p>Contract review is a time-consuming manual task in which lawyers check whether a contract satisfies or violates a checklist of standard requirements, and existing legal NLP work (e.g. contract element/clause extraction) did not capture the full inferential nature of this process, nor provide evidence for why a system reached its conclusion. The authors introduce ContractNLI as the first dataset to formulate contract review as natural language inference, requiring both a categorical entailment decision and interpretable evidence, and it is presented as the largest annotated contract corpus at the time of publication. The task is designed to be challenging both from a machine learning perspective (multi-task, imbalanced labels, scarce training data) and a linguistic perspective (negation by exception and discontinuous/long-range evidence spans are common in contract language).</p></div>
+  </details>
+  <details class="disc" open>
+    <summary><h2>Methodology</h2><span class="x">✕</span></summary>
+    <div class="body"><p>The dataset was built by collecting publicly available NDAs (mainly from EDGAR and other web sources), splitting each document into spans (sentences or list items) using a custom tool and Stanza sentence segmentation, and having annotators label, for each of 17 fixed hypotheses, one of Entailment/Contradiction/NotMentioned plus the supporting evidence spans (when applicable). The paper&#x27;s proposed model, Span NLI BERT, is a Transformer (BERT-base/BERT-large) that processes a hypothesis and windows of the document jointly, adding a special [SPAN] token before each span so the model can output both a per-span evidence probability and a document-level 3-way NLI probability in a single multi-task pass (with context-level outputs aggregated across sliding windows for a document-level prediction). Scoring: for evidence identification the paper reports mean average precision (mAP, i.e. sklearn&#x27;s average_precision_score) micro-averaged over labels, and precision at recall 0.8 (P@R80) micro-averaged over documents and labels; for NLI it reports accuracy and per-class F1 (Contradiction, Entailment), micro-averaged over documents then macro-averaged over the 17 hypothesis labels (to avoid label imbalance masking poor performance on rare labels). The official Span NLI BERT models were run 10 times with different hyperparameters, and the paper reports the mean (with subscript standard deviation) of the 3 best-performing runs on the dev set; baselines (SQuAD BERT) used an 18-set hyperparameter search with the same top-3 averaging protocol. This matches the evaluation code (evaluate.py / contract_nli/evaluation.py) in the official stanfordnlp/contract-nli-bert repository, which implements average_precision_score for mAP, a precision_at_recall(y_true, y_prob, recall) function for P@R80, and macro-averages per-label accuracy/F1 across the 17 hypotheses.</p></div>
+  </details>
+  <div class="callout">
+    <span class="lbl">ContractNLI</span>
+    <p><b>Ours / Span NLI (BERTlarge)</b> scores the highest on ContractNLI with a Evidence mAP of <span class="sc">.922±.006</span>, followed by <b>Ours / Span NLI (BERTbase)</b> with <span class="sc">.885±.025</span>, and <b>SQuAD (BERTlarge)</b> with <span class="sc">.869±.005</span>.</p>
+  </div>
+  <div class="main">
+    <nav class="side" id="side">
+      <a href="#score" data-t="score"><span class="sq"></span>Main results: Evidence identification (Table 4)</a>
+      <a href="#score1" data-t="score1"><span class="sq"></span>Main results: NLI classification (Table 4)</a>
+      <a href="#cost"><span class="sq"></span>Cost</a>
+      <a href="#tokens"><span class="sq"></span>Token Usage</a>
+      <a href="#speed"><span class="sq"></span>Speed</a>
+      <a href="#turns"><span class="sq"></span>Turns</a>
+      <a href="#release"><span class="sq"></span>Score vs. Release Date</a>
+      <a href="#examples"><span class="sq"></span>Example Tasks</a>
+    </nav>
+    <div>
+      <section class="section" id="score">
+        <div class="sec-title"><span class="sq"></span><h2>Main results: Evidence identification (Table 4)</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score"><button data-metric="Evidence mAP" aria-selected="true">Evidence mAP</button><button data-metric="Evidence P@R80" aria-selected="false">Evidence P@R80</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score">ContractNLI: Evidence mAP</div>
+                <div class="cs">Main results: Evidence identification (Table 4) · reproduced verbatim from Table 4, Section 4.3</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">9 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score"></div>
+              <div class="xaxis" id="xaxis-score"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">Evidence mAP</th><th class="n">Evidence P@R80</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Majority vote</td><td class="n">—</td><td class="n">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>Doc TF-IDF+SVM</td><td class="n">—</td><td class="n">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>Random</td><td class="n">.024</td><td class="n">.000</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>Span TF-IDF+Cosine</td><td class="n">.381</td><td class="n">.057</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>Span TF-IDF+SVM</td><td class="n">.836</td><td class="n">.322</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>SQuAD (BERTbase)</td><td class="n">.825±.004</td><td class="n">.574±.004</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>SQuAD (BERTlarge)</td><td class="n">.869±.005</td><td class="n">.661±.043</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>Ours / Span NLI (BERTbase)</td><td class="n">.885±.025</td><td class="n">.663±.093</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Ours / Span NLI (BERTlarge)</td><td class="n">.922±.006</td><td class="n">.793±.018</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score1">
+        <div class="sec-title"><span class="sq"></span><h2>Main results: NLI classification (Table 4)</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score1"><button data-metric="NLI Accuracy" aria-selected="true">NLI Accuracy</button><button data-metric="NLI F1 (Contradiction)" aria-selected="false">NLI F1 (Contradiction)</button><button data-metric="NLI F1 (Entailment)" aria-selected="false">NLI F1 (Entailment)</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score1">ContractNLI: NLI Accuracy</div>
+                <div class="cs">Main results: NLI classification (Table 4) · reproduced verbatim from Table 4, Section 4.3</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">9 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score1"></div>
+              <div class="xaxis" id="xaxis-score1"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">NLI Accuracy</th><th class="n">NLI F1 (Contradiction)</th><th class="n">NLI F1 (Entailment)</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Majority vote</td><td class="n">.674</td><td class="n">.083</td><td class="n">.428</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>Doc TF-IDF+SVM</td><td class="n">.733</td><td class="n">.197</td><td class="n">.641</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>Random</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>Span TF-IDF+Cosine</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>Span TF-IDF+SVM</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>SQuAD (BERTbase)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>SQuAD (BERTlarge)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>Ours / Span NLI (BERTbase)</td><td class="n">.838±.020</td><td class="n">.287±.022</td><td class="n">.765±.035</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Ours / Span NLI (BERTlarge)</td><td class="n">.875±.006</td><td class="n">.357±.039</td><td class="n">.834±.002</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="section" id="cost" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Cost</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Cost per Task — not yet measured</h3>
+          <p>An Artificial-Analysis-style efficiency metric. tau labs reproduces only what each paper reports; inference-cost views are placeholders until measured.</p></div></div>
+      </section>
+      <section class="section" id="tokens" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Token Usage</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Output Tokens — not yet measured</h3>
+          <p>Output tokens per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="speed" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Speed</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Time per Task — not yet measured</h3>
+          <p>Wall-clock time per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="turns" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Turns</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Average Turns — not applicable</h3>
+          <p>These benchmarks are single-shot evaluations, so agent turns generally don't apply; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="release" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Score vs. Release Date</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Score vs. Release Date</h3>
+          <p>Scatter of score against model release date. Placeholder — release dates not yet wired in.</p><div class="scatter-ph"></div></div></div>
+      </section>
+      <section class="section" id="examples" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Example Tasks</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Example Tasks &amp; Submissions</h3>
+          <p>Worked task instances and per-model submissions. Placeholder — tau labs does not fabricate examples; real instances live in the dataset's repo.</p></div></div>
+      </section>
+    </div>
+  </div>
+  <section style="margin-top:56px">
+    <div class="sec-title"><span class="sq"></span><h2 class="serif" style="font-size:26px">Explore other datasets</h2></div>
+    <div class="explore">
+      <a class="xcard" href="billsum.html"><div class="xt">BillSum</div><div class="xd">Extractive summarization benchmark for US Congressional and California state bills, evaluated with ROUGE.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="casehold.html"><div class="xt">CaseHOLD</div><div class="xd">A 53,000+ example multiple-choice legal QA dataset that asks a model to pick the correct holding statement for a citing case-law passage.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="unfair-tos-claudette.html"><div class="xt">CLAUDETTE (Unfair-ToS)</div><div class="xd">Detect potentially unfair clauses in online Terms of Service contracts, sentence by sentence.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="clerc.html"><div class="xt">CLERC</div><div class="xd">A large-scale legal case law dataset for benchmarking long-context citation retrieval and retrieval-augmented legal analysis generation.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="cuad.html"><div class="xt">CUAD</div><div class="xd">Extractive span-identification benchmark over 510 legal contracts labeled by lawyers across 41 clause categories relevant to contract review.</div><div class="xm">extraction</div></a>
+      <a class="xcard" href="eur-lex-sum.html"><div class="xt">EUR-Lex-Sum</div><div class="xd">Multi- and cross-lingual long-form summarization of EU legal acts, with manually curated summaries in up to 24 official European languages.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="ledgar.html"><div class="xt">LEDGAR</div><div class="xd">Multilabel classification of individual contract provisions (clauses) into legal topic labels extracted from SEC EDGAR Exhibit-10 filings.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="legalbench.html"><div class="xt">LegalBench</div><div class="xd">A collaboratively built benchmark of 162 legal reasoning tasks spanning six types of legal reasoning (issue-spotting, rule-recall, rule-application, rule-conclusion, interpretation, rhetorical-understanding), used to evaluate 20 LLMs.</div><div class="xm">multi-task</div></a>
+      <a class="xcard" href="legalbench-rag.html"><div class="xt">LegalBench-RAG</div><div class="xd">Retrieval-only benchmark that scores RAG pipelines on pulling the exact minimal text snippets needed to answer legal questions from four legal corpora.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="maud.html"><div class="xt">MAUD</div><div class="xd">Multiple-choice reading comprehension over merger agreement excerpts, requiring models to pick the correct deal-point answer from expert-defined options across 92 M&amp;A legal questions.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="multi-lexsum.html"><div class="xt">Multi-LexSum</div><div class="xd">Multi-document summarization of civil rights lawsuit case files into expert-written summaries at three granularities (long, short, tiny).</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="privacyqa.html"><div class="xt">PrivacyQA</div><div class="xd">Identify which sentences in a mobile app privacy policy answer a user&#x27;s question about that policy.</div><div class="xm">qa</div></a>
+      <a class="xcard" href="sara.html"><div class="xt">SARA</div><div class="xd">Statutory reasoning over US tax-code sections, testing binary entailment and numeric tax computation.</div><div class="xm">entailment</div></a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div class="bc"><a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+      <p>Faithful, paper-sourced leaderboards for legal-NLP benchmarks. Numbers reproduced from each paper's main table — never recomputed.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="index.html">All datasets</a></li><li><a href="index.html">Task types</a></li><li><a href="index.html">Leaderboards</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="index.html">Methodology</a></li><li><a href="index.html">Data sources</a></li><li><a href="index.html">Contributing</a></li></ul></div>
+    <div><h4>Connect</h4><ul><li><a href="index.html">GitHub</a></li><li><a href="index.html">arXiv sources</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 tau labs. Scores reproduced from source papers.</span><span>Terms · Privacy</span></div>
+</div></footer>
+<div id="fab"><button id="theme" title="Toggle light/dark">◐</button></div>
+<script id="page-data" type="application/json">{"title": "ContractNLI", "sections": [{"id": "score", "defaultMetric": "Evidence mAP", "metrics": [{"key": "Evidence mAP", "name": "Evidence mAP", "dec": 3, "hib": true}, {"key": "Evidence P@R80", "name": "Evidence P@R80", "dec": 3, "hib": true}], "rows": [{"model": "Majority vote", "color": "var(--clay)", "tag": "M", "vals": {"Evidence mAP": null, "Evidence P@R80": null}, "raw": {"Evidence mAP": "—", "Evidence P@R80": "—"}}, {"model": "Doc TF-IDF+SVM", "color": "var(--violet)", "tag": "D", "vals": {"Evidence mAP": null, "Evidence P@R80": null}, "raw": {"Evidence mAP": "—", "Evidence P@R80": "—"}}, {"model": "Random", "color": "var(--ggreen)", "tag": "R", "vals": {"Evidence mAP": 0.024, "Evidence P@R80": 0.0}, "raw": {"Evidence mAP": ".024", "Evidence P@R80": ".000"}}, {"model": "Span TF-IDF+Cosine", "color": "var(--blue)", "tag": "S", "vals": {"Evidence mAP": 0.381, "Evidence P@R80": 0.057}, "raw": {"Evidence mAP": ".381", "Evidence P@R80": ".057"}}, {"model": "Span TF-IDF+SVM", "color": "var(--pink)", "tag": "S", "vals": {"Evidence mAP": 0.836, "Evidence P@R80": 0.322}, "raw": {"Evidence mAP": ".836", "Evidence P@R80": ".322"}}, {"model": "SQuAD (BERTbase)", "color": "var(--orange)", "tag": "S", "vals": {"Evidence mAP": 0.825, "Evidence P@R80": 0.574}, "raw": {"Evidence mAP": ".825±.004", "Evidence P@R80": ".574±.004"}}, {"model": "SQuAD (BERTlarge)", "color": "var(--lime)", "tag": "S", "vals": {"Evidence mAP": 0.869, "Evidence P@R80": 0.661}, "raw": {"Evidence mAP": ".869±.005", "Evidence P@R80": ".661±.043"}}, {"model": "Ours / Span NLI (BERTbase)", "color": "var(--black)", "tag": "O", "vals": {"Evidence mAP": 0.885, "Evidence P@R80": 0.663}, "raw": {"Evidence mAP": ".885±.025", "Evidence P@R80": ".663±.093"}}, {"model": "Ours / Span NLI (BERTlarge)", "color": "var(--clay)", "tag": "O", "vals": {"Evidence mAP": 0.922, "Evidence P@R80": 0.793}, "raw": {"Evidence mAP": ".922±.006", "Evidence P@R80": ".793±.018"}}]}, {"id": "score1", "defaultMetric": "NLI Accuracy", "metrics": [{"key": "NLI Accuracy", "name": "NLI Accuracy", "dec": 3, "hib": true}, {"key": "NLI F1 (Contradiction)", "name": "NLI F1 (Contradiction)", "dec": 3, "hib": true}, {"key": "NLI F1 (Entailment)", "name": "NLI F1 (Entailment)", "dec": 3, "hib": true}], "rows": [{"model": "Majority vote", "color": "var(--clay)", "tag": "M", "vals": {"NLI Accuracy": 0.674, "NLI F1 (Contradiction)": 0.083, "NLI F1 (Entailment)": 0.428}, "raw": {"NLI Accuracy": ".674", "NLI F1 (Contradiction)": ".083", "NLI F1 (Entailment)": ".428"}}, {"model": "Doc TF-IDF+SVM", "color": "var(--violet)", "tag": "D", "vals": {"NLI Accuracy": 0.733, "NLI F1 (Contradiction)": 0.197, "NLI F1 (Entailment)": 0.641}, "raw": {"NLI Accuracy": ".733", "NLI F1 (Contradiction)": ".197", "NLI F1 (Entailment)": ".641"}}, {"model": "Random", "color": "var(--ggreen)", "tag": "R", "vals": {"NLI Accuracy": null, "NLI F1 (Contradiction)": null, "NLI F1 (Entailment)": null}, "raw": {"NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"}}, {"model": "Span TF-IDF+Cosine", "color": "var(--blue)", "tag": "S", "vals": {"NLI Accuracy": null, "NLI F1 (Contradiction)": null, "NLI F1 (Entailment)": null}, "raw": {"NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"}}, {"model": "Span TF-IDF+SVM", "color": "var(--pink)", "tag": "S", "vals": {"NLI Accuracy": null, "NLI F1 (Contradiction)": null, "NLI F1 (Entailment)": null}, "raw": {"NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"}}, {"model": "SQuAD (BERTbase)", "color": "var(--orange)", "tag": "S", "vals": {"NLI Accuracy": null, "NLI F1 (Contradiction)": null, "NLI F1 (Entailment)": null}, "raw": {"NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"}}, {"model": "SQuAD (BERTlarge)", "color": "var(--lime)", "tag": "S", "vals": {"NLI Accuracy": null, "NLI F1 (Contradiction)": null, "NLI F1 (Entailment)": null}, "raw": {"NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"}}, {"model": "Ours / Span NLI (BERTbase)", "color": "var(--black)", "tag": "O", "vals": {"NLI Accuracy": 0.838, "NLI F1 (Contradiction)": 0.287, "NLI F1 (Entailment)": 0.765}, "raw": {"NLI Accuracy": ".838±.020", "NLI F1 (Contradiction)": ".287±.022", "NLI F1 (Entailment)": ".765±.035"}}, {"model": "Ours / Span NLI (BERTlarge)", "color": "var(--clay)", "tag": "O", "vals": {"NLI Accuracy": 0.875, "NLI F1 (Contradiction)": 0.357, "NLI F1 (Entailment)": 0.834}, "raw": {"NLI Accuracy": ".875±.006", "NLI F1 (Contradiction)": ".357±.039", "NLI F1 (Entailment)": ".834±.002"}}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('page-data').textContent);
+const $=s=>document.querySelector(s);
+function fmt(v,d){return v==null?'—':Number(v).toFixed(d);}
+function drawSection(sec, metricKey){
+  const m = sec.metrics.find(x=>x.key===metricKey) || sec.metrics[0];
+  const rows = sec.rows.filter(r=>r.vals[m.key]!=null).slice()
+      .sort((a,b)=> m.hib ? b.vals[m.key]-a.vals[m.key] : a.vals[m.key]-b.vals[m.key]);
+  const max = Math.max(...rows.map(r=>Math.abs(r.vals[m.key])), 1e-9);
+  const ct = document.getElementById('ct-'+sec.id);
+  if(ct) ct.textContent = DATA.title+': '+m.name;
+  const gl=[0,25,50,75,100].map(p=>`<div class="gl" style="bottom:${p}%"></div>`).join("");
+  document.getElementById('vchart-'+sec.id).innerHTML = gl + rows.map(r=>`
+    <div class="vbar"><span class="v num">${(r.raw&&r.raw[m.key])||fmt(r.vals[m.key],m.dec)}</span>
+      <div class="col" style="height:${(Math.abs(r.vals[m.key])/max*100).toFixed(1)}%;background:${r.color}"></div></div>`).join("");
+  document.getElementById('xaxis-'+sec.id).innerHTML = rows.map(r=>`
+    <div class="xt"><span class="plogo" style="background:${r.color}">${r.tag}</span><span class="lb">${r.model}</span></div>`).join("");
+}
+DATA.sections.forEach(sec=>{
+  drawSection(sec, sec.defaultMetric);
+  const seg = document.querySelector('[data-seg="'+sec.id+'"]');
+  if(seg) seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    [...seg.children].forEach(x=>x.setAttribute('aria-selected', x===b));
+    drawSection(sec, b.dataset.metric);});
+});
+// scroll-spy
+const links=[...document.querySelectorAll('.side a')];
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+// theme
+$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');
+  const mq=matchMedia('(prefers-color-scheme:dark)').matches;
+  document.documentElement.setAttribute('data-theme', cur?(cur==='dark'?'light':'dark'):(mq?'light':'dark'));};
+</script>
+</body>
+</html>

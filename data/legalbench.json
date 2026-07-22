@@ -1,0 +1,275 @@
+{
+  "slug": "legalbench",
+  "title": "LegalBench",
+  "paper": {
+    "arxiv_id": "2308.11462",
+    "title": "LegalBench: A Collaboratively Built Benchmark for Measuring Legal Reasoning in Large Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2308.11462",
+    "authors_short": "Guha et al."
+  },
+  "task": {
+    "one_liner": "A collaboratively built benchmark of 162 legal reasoning tasks spanning six types of legal reasoning (issue-spotting, rule-recall, rule-application, rule-conclusion, interpretation, rhetorical-understanding), used to evaluate 20 LLMs.",
+    "description": "LegalBench consists of 162 English-language tasks assembled from 36 distinct data sources, covering multiple-choice, open-generation, binary classification, and multi-class/multi-label classification formats. Tasks are organized around a typology of legal reasoning grounded in the IRAC framework (Issue, Rule, Application, Conclusion) familiar to lawyers, plus a rhetorical-understanding category, rather than treating 'legal reasoning' as a monolithic capability.",
+    "background": "Existing legal NLP benchmarks mostly targeted fine-tuned, task-specific models (e.g. LexGLUE) or professional exams like the bar exam, and did not measure the few-shot, in-context capabilities that generate excitement about LLMs for law. They also lumped all legal tasks together as 'legal reasoning,' which does not match how lawyers actually decompose reasoning (issue spotting, rule recall, rule application, conclusion, interpretation, rhetorical analysis). LegalBench was built to close both gaps: it is explicitly collaborative, assembled by legal professionals and computer scientists together via an open call for task submissions (published August 2022), so that domain experts play an active, participatory role in defining what counts as legally meaningful evaluation, rather than having tasks designed solely by NLP researchers.",
+    "methodology": "Tasks were drawn from three sources: (1) existing datasets/corpora (e.g., CUAD, ContractNLI, OPP-115, MAUD, SARA), often substantially reformatted for the few-shot LLM setting (e.g., CUAD's span-extraction data was restructured into per-clause-type binary classification tasks); (2) previously unreleased datasets hand-coded by legal scholars for prior empirical legal research; (3) new datasets built specifically for LegalBench by the paper's author-contributors, who were recruited through a public 2022 call for tasks and vetted for legal correctness and task validity. Each task ships with documentation of its legal significance/construction and a standardized base prompt. For evaluation, classification/extraction tasks are scored with exact-match balanced-accuracy (to handle label imbalance), following HELM conventions; a few multi-label tasks (e.g. successor_liability, ssla_individual_defendants) are scored with F1. Rule-application tasks (which require free-text legal explanations) were graded manually by a law-trained annotator for both correctness and quality of analysis, using a public grading guide; because of the cost of manual grading, rule-application was only evaluated for GPT-4, GPT-3.5, and Claude-1. The paper evaluates 20 LLMs from 11 families (commercial: GPT-3.5 text-davinci-003, GPT-4, Claude-1 v1.3; open-source: Incite, OPT, Falcon, MPT, Vicuna, Flan-T5, LLaMA-2, WizardLM, BLOOM at 3B/7B/13B scale) using manually written zero-to-eight-shot prompts, next-token generation at temperature 0.",
+    "task_type": "multi-task"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/HazyResearch/legalbench",
+    "used_path": "data/",
+    "notes": "The local data/ directory is a HuggingFace-formatted export (task_metadata.json, README.md with HF dataset config, and 162 per-task folders with train/test .tsv files), not the GitHub code repository; it contains no evaluation/scoring scripts. Metric definitions used here (balanced-accuracy for classification/extraction, F1 for a few multi-label tasks, manual grading for rule-application) are taken directly from the paper's Section 5.1 'Evaluation' description rather than from code. The canonical code/prompts repo is github.com/HazyResearch/legalbench, referenced in the paper itself."
+  },
+  "metrics": [
+    {
+      "name": "Issue-spotting (avg. balanced-accuracy)",
+      "definition": "Average balanced-accuracy across the 17 issue-spotting tasks (16 from Learned Hands data, 1 corporate_lobbying), which test whether an LLM can identify if a fact pattern raises a particular legal issue.",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "Rule-recall (avg. balanced-accuracy)",
+      "definition": "Average balanced-accuracy across the 5 rule-recall tasks, which test whether an LLM can accurately state a legal rule, test, or citation.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Rule-conclusion (avg. balanced-accuracy)",
+      "definition": "Average balanced-accuracy across the 12 rule-conclusion tasks (same underlying fact patterns as rule-application, but the LLM only outputs a final predicted outcome, not an explanation).",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Interpretation (avg. balanced-accuracy)",
+      "definition": "Average balanced-accuracy across the 118 interpretation tasks (e.g. CUAD, ContractNLI, MAUD, OPP-115, SARA), which test whether an LLM can correctly interpret clauses/provisions in legal and contractual text.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Rhetorical-understanding (avg. balanced-accuracy)",
+      "definition": "Average balanced-accuracy across the 10 rhetorical-understanding tasks, which test whether an LLM can identify the rhetorical role/function of a piece of legal text (e.g. definition extraction, overruling detection).",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Rule-application Correctness",
+      "definition": "For the 3 large commercial LLMs only (GPT-4, GPT-3.5, Claude-1), manually-graded average correctness of the LLM's predicted legal outcome on the 12 rule-application tasks, which require the LLM to generate a free-text explanation applying a legal rule to facts.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Rule-application Analysis",
+      "definition": "For the 3 large commercial LLMs only, manually-graded average quality of the legal 'analysis' (reasoning/explanation, not just the final answer) in the LLM's generated response on the 12 rule-application tasks.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Average performance for each LLM over the different LegalBench reasoning categories (20 models)",
+      "source_location": "Table 3 (table:summarized_all), Section 5.2",
+      "columns": [
+        "Model",
+        "Issue",
+        "Rule",
+        "Conclusion",
+        "Interpretation",
+        "Rhetorical"
+      ],
+      "rows": [
+        {
+          "Model": "GPT-4",
+          "Issue": "82.9",
+          "Rule": "59.2",
+          "Conclusion": "89.9",
+          "Interpretation": "75.2",
+          "Rhetorical": "79.4"
+        },
+        {
+          "Model": "GPT-3.5",
+          "Issue": "60.9",
+          "Rule": "46.3",
+          "Conclusion": "78.0",
+          "Interpretation": "72.6",
+          "Rhetorical": "66.7"
+        },
+        {
+          "Model": "Claude-1",
+          "Issue": "58.1",
+          "Rule": "57.7",
+          "Conclusion": "79.5",
+          "Interpretation": "67.4",
+          "Rhetorical": "68.9"
+        },
+        {
+          "Model": "Flan-T5-XXL",
+          "Issue": "66.0",
+          "Rule": "36.0",
+          "Conclusion": "63.3",
+          "Interpretation": "64.4",
+          "Rhetorical": "70.7"
+        },
+        {
+          "Model": "LLaMA-2-13B",
+          "Issue": "50.2",
+          "Rule": "37.7",
+          "Conclusion": "59.3",
+          "Interpretation": "50.9",
+          "Rhetorical": "54.9"
+        },
+        {
+          "Model": "OPT-13B",
+          "Issue": "52.9",
+          "Rule": "28.4",
+          "Conclusion": "45.0",
+          "Interpretation": "45.1",
+          "Rhetorical": "43.2"
+        },
+        {
+          "Model": "Vicuna-13B-16k",
+          "Issue": "34.3",
+          "Rule": "29.4",
+          "Conclusion": "34.9",
+          "Interpretation": "40.0",
+          "Rhetorical": "30.1"
+        },
+        {
+          "Model": "WizardLM-13B",
+          "Issue": "24.1",
+          "Rule": "38.0",
+          "Conclusion": "62.6",
+          "Interpretation": "50.9",
+          "Rhetorical": "59.8"
+        },
+        {
+          "Model": "BLOOM-7B",
+          "Issue": "50.6",
+          "Rule": "24.1",
+          "Conclusion": "47.2",
+          "Interpretation": "42.8",
+          "Rhetorical": "40.7"
+        },
+        {
+          "Model": "Falcon-7B-Instruct",
+          "Issue": "51.3",
+          "Rule": "25.0",
+          "Conclusion": "52.9",
+          "Interpretation": "46.3",
+          "Rhetorical": "44.2"
+        },
+        {
+          "Model": "Incite-7B-Base",
+          "Issue": "50.1",
+          "Rule": "36.2",
+          "Conclusion": "47.0",
+          "Interpretation": "46.6",
+          "Rhetorical": "40.9"
+        },
+        {
+          "Model": "Incite-7B-Instruct",
+          "Issue": "54.9",
+          "Rule": "35.6",
+          "Conclusion": "52.9",
+          "Interpretation": "54.5",
+          "Rhetorical": "45.1"
+        },
+        {
+          "Model": "LLaMA-2-7B",
+          "Issue": "50.2",
+          "Rule": "33.7",
+          "Conclusion": "55.9",
+          "Interpretation": "47.7",
+          "Rhetorical": "47.7"
+        },
+        {
+          "Model": "MPT-7B-8k-Instruct",
+          "Issue": "54.3",
+          "Rule": "25.9",
+          "Conclusion": "48.9",
+          "Interpretation": "42.1",
+          "Rhetorical": "44.3"
+        },
+        {
+          "Model": "OPT-6.7B",
+          "Issue": "52.4",
+          "Rule": "23.1",
+          "Conclusion": "46.3",
+          "Interpretation": "48.9",
+          "Rhetorical": "42.2"
+        },
+        {
+          "Model": "Vicuna-7B-16k",
+          "Issue": "3.9",
+          "Rule": "14.0",
+          "Conclusion": "35.6",
+          "Interpretation": "28.1",
+          "Rhetorical": "14.0"
+        },
+        {
+          "Model": "BLOOM-3B",
+          "Issue": "47.4",
+          "Rule": "20.6",
+          "Conclusion": "45.0",
+          "Interpretation": "45.0",
+          "Rhetorical": "36.4"
+        },
+        {
+          "Model": "Flan-T5-XL",
+          "Issue": "56.8",
+          "Rule": "31.7",
+          "Conclusion": "52.1",
+          "Interpretation": "51.4",
+          "Rhetorical": "67.4"
+        },
+        {
+          "Model": "Incite-3B-Instruct",
+          "Issue": "51.1",
+          "Rule": "26.9",
+          "Conclusion": "47.4",
+          "Interpretation": "49.6",
+          "Rhetorical": "40.2"
+        },
+        {
+          "Model": "OPT-2.7B",
+          "Issue": "53.7",
+          "Rule": "22.2",
+          "Conclusion": "46.0",
+          "Interpretation": "44.4",
+          "Rhetorical": "39.8"
+        }
+      ]
+    },
+    {
+      "label": "Average performance on rule-application tasks (manually graded, 3 large commercial LLMs)",
+      "source_location": "Table 4 (table:summarized_application), Section 5.2",
+      "columns": [
+        "Model",
+        "Correctness",
+        "Analysis"
+      ],
+      "rows": [
+        {
+          "Model": "GPT-4",
+          "Correctness": "82.2",
+          "Analysis": "79.7"
+        },
+        {
+          "Model": "GPT-3.5",
+          "Correctness": "58.5",
+          "Analysis": "44.2"
+        },
+        {
+          "Model": "Claude-v1",
+          "Correctness": "61.4",
+          "Analysis": "59.0"
+        }
+      ]
+    }
+  ],
+  "extraction_notes": "LegalBench has 162 tasks with no single leaderboard number, so per the task instructions I captured the paper's two headline aggregate tables from Section 5.2 ('Performance trends'): Table 3 (table:summarized_all), giving each of 20 LLMs' average balanced-accuracy across the paper's 5 reasoning categories (issue-spotting, rule-recall, rule-conclusion, interpretation, rhetorical-understanding), and Table 4 (table:summarized_application), giving manually-graded correctness/analysis scores on rule-application tasks for the 3 large commercial models only (rule-application requires costly manual grading of free-text explanations, so it was restricted to GPT-4/GPT-3.5/Claude-1). All numeric cells are copied verbatim from the LaTeX source; underline formatting (denoting best-in-class-size-bracket) was stripped since it doesn't affect the numeric value. Per-task results for all 162 tasks are reported only in the paper's Appendix and are intentionally omitted here per instructions. The 'Overall average' metric entry is flagged as not a paper-printed number (no combined 5-category average is given in the source table) and is not represented as a result_tables column.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": true
+  }
+}

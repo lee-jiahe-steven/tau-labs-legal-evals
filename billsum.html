@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillSum — tau labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+  <div class="mainnav">
+    <a href="index.html">Datasets</a><a href="index.html">Tasks</a><a href="index.html">Leaderboards</a><a href="index.html">About</a>
+  </div>
+  <div class="right">
+    <button class="btn dark">GitHub</button>
+    <button class="icobtn" title="Search">⌕</button>
+    <button class="icobtn" title="Share">⤴</button>
+  </div>
+</div></nav>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <a class="crumb" href="index.html">← All datasets</a>
+      <h1>BillSum Benchmark<br>Leaderboard</h1>
+      <p class="desc">BillSum is a dataset for automatic summarization of US legislation. It pairs the full text of Congressional and California state bills with human-written reference summaries and is used to benchmark extractive summarization systems that score and select sentences to form a summary under a character-length budget.</p>
+      <a class="seeex" href="#examples">See example tasks ↓</a>
+      <div class="metarow">
+        <span class="chip ok">Repo: official ✓</span>
+        <span class="chip">Task <b>summarization</b></span>
+        <span class="chip">Primary <b>ROUGE-1</b></span>
+        <span class="chip">Models <b>7</b></span>
+        <span class="chip">Kornilova &amp; Eidelman <b>2019</b></span>
+      </div>
+    </div>
+    <aside class="rel">
+      <div class="rh"><h3>Related Links</h3><span class="x">✕</span></div>
+      <div class="links">
+        <a class="pill" href="https://arxiv.org/abs/1910.00523"><span class="li"></span>BillSum paper (arXiv:1910.00523) <span class="ar">↗</span></a>
+        <a class="pill" href="https://github.com/FiscalNote/BillSum"><span class="li"></span>FiscalNote/BillSum <span class="ar">↗</span></a>
+      </div>
+    </aside>
+  </section>
+  <details class="disc" open>
+    <summary><h2>Background</h2><span class="x">✕</span></summary>
+    <div class="body"><p>Every year the US Congress introduces over 10,000 bills, and state legislatures introduce tens of thousands more. These documents are long, technical, and hard for citizens, lawyers, and policymakers to digest quickly. While the US Congress publishes human-written summaries via the Congressional Research Service (CRS), most state and local legislatures do not produce similar summaries. Automatic summarization had previously been studied for news, emails, scientific papers, and court proceedings, but not for legislative text. BillSum was introduced to fill this gap: it is the first corpus designed specifically for summarization of legislation, with the explicit goal of enabling models trained on US Congressional bills (which have reference summaries) to transfer to state legislatures such as California that otherwise lack human-written summaries.</p></div>
+  </details>
+  <details class="disc" open>
+    <summary><h2>Methodology</h2><span class="x">✕</span></summary>
+    <div class="body"><p>The corpus contains 22,218 US Congressional bills (18,949 train / 3,269 test) from the 103rd-115th sessions of Congress (1993-2018), collected via the GPO Govinfo service, plus a separate out-of-distribution test set of 1,237 California bills (2015-2016 session) scraped from the California legislature&#x27;s website with summaries written by California&#x27;s Legislative Counsel. The corpus is restricted to mid-length bills (5,000-20,000 characters) to avoid trivial short bills and multi-document-like very long bills, and near-duplicate bills (&gt;96% cosine similarity) were removed to prevent train/test leakage. Reference summaries are capped at 2000 characters. For benchmarking, the summarization task is framed as supervised sentence extraction: each sentence is given a binary label based on whether its ROUGE-2 precision against the reference summary exceeds 0.1. Two scoring models are trained -- a Document Context (DOC) model (random forest over positional and TF-IDF features) and a Summary Language Model (SUM, a BERT-Large model further pretrained on bill text and fine-tuned for binary sentence classification) -- plus a DOC+SUM ensemble that averages their probabilities. Final summaries are constructed from sentence scores using Maximal Marginal Relevance (MMR) selection up to the 2000-character limit. These are compared against unsupervised baselines (SumBasic, LSA, TextRank) and an Oracle upper bound that uses the true ROUGE-2 precision scores with MMR selection. Systems trained on US bills are evaluated both on the US test set and, without retraining, on the California test set to measure cross-jurisdiction transfer. Evaluation uses ROUGE (unigram/bigram/longest-common-subsequence overlap) between generated and reference summaries; the paper reports ROUGE F-scores as the headline metric, with precision/recall variants given in an appendix.</p></div>
+  </details>
+  <div class="callout">
+    <span class="lbl">BillSum</span>
+    <p><b>Oracle</b> scores the highest on BillSum with a ROUGE-1 of <span class="sc">45.11</span>, followed by <b>DOC + SUM</b> with <span class="sc">40.8</span>, and <b>SUM</b> with <span class="sc">40.69</span>.</p>
+  </div>
+  <div class="main">
+    <nav class="side" id="side">
+      <a href="#score" data-t="score"><span class="sq"></span>Congressional (US) Bills</a>
+      <a href="#score1" data-t="score1"><span class="sq"></span>California (CA) Bills</a>
+      <a href="#cost"><span class="sq"></span>Cost</a>
+      <a href="#tokens"><span class="sq"></span>Token Usage</a>
+      <a href="#speed"><span class="sq"></span>Speed</a>
+      <a href="#turns"><span class="sq"></span>Turns</a>
+      <a href="#release"><span class="sq"></span>Score vs. Release Date</a>
+      <a href="#examples"><span class="sq"></span>Example Tasks</a>
+    </nav>
+    <div>
+      <section class="section" id="score">
+        <div class="sec-title"><span class="sq"></span><h2>Congressional (US) Bills</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score"><button data-metric="ROUGE-1" aria-selected="true">ROUGE-1</button><button data-metric="ROUGE-2" aria-selected="false">ROUGE-2</button><button data-metric="ROUGE-L" aria-selected="false">ROUGE-L</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score">BillSum: ROUGE-1</div>
+                <div class="cs">Congressional (US) Bills · reproduced verbatim from Table 2(a) &#x27;ROUGE F-scores (%) of different methods&#x27;, main body, Section 5 Results</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">7 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score"></div>
+              <div class="xaxis" id="xaxis-score"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">ROUGE-1</th><th class="n">ROUGE-2</th><th class="n">ROUGE-L</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Oracle</td><td class="n">45.11</td><td class="n">28.74</td><td class="n">37.38</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>SumBasic</td><td class="n">30.74</td><td class="n">14.16</td><td class="n">23.92</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>LSA</td><td class="n">32.64</td><td class="n">15.69</td><td class="n">26.26</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>TextRank</td><td class="n">34.35</td><td class="n">17.77</td><td class="n">27.8</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>DOC</td><td class="n">38.51</td><td class="n">21.38</td><td class="n">31.49</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>SUM</td><td class="n">40.69</td><td class="n">23.88</td><td class="n">33.65</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>DOC + SUM</td><td class="n">40.8</td><td class="n">23.83</td><td class="n">33.73</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score1">
+        <div class="sec-title"><span class="sq"></span><h2>California (CA) Bills</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score1"><button data-metric="ROUGE-1" aria-selected="true">ROUGE-1</button><button data-metric="ROUGE-2" aria-selected="false">ROUGE-2</button><button data-metric="ROUGE-L" aria-selected="false">ROUGE-L</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score1">BillSum: ROUGE-1</div>
+                <div class="cs">California (CA) Bills · reproduced verbatim from Table 2(b) &#x27;ROUGE F-scores (%) of different methods&#x27;, main body, Section 5 Results</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">7 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score1"></div>
+              <div class="xaxis" id="xaxis-score1"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">ROUGE-1</th><th class="n">ROUGE-2</th><th class="n">ROUGE-L</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>Oracle</td><td class="n">48.61</td><td class="n">32.83</td><td class="n">41.94</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>SumBasic</td><td class="n">35.47</td><td class="n">16.18</td><td class="n">29.98</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>LSA</td><td class="n">35.06</td><td class="n">16.34</td><td class="n">29.93</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>TextRank</td><td class="n">35.81</td><td class="n">18.1</td><td class="n">29.97</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>DOC</td><td class="n">38.35</td><td class="n">19.76</td><td class="n">32.8</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>SUM</td><td class="n">38.9</td><td class="n">20.79</td><td class="n">33.2</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>DOC + SUM</td><td class="n">39.65</td><td class="n">21.14</td><td class="n">34.05</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="section" id="cost" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Cost</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Cost per Task — not yet measured</h3>
+          <p>An Artificial-Analysis-style efficiency metric. tau labs reproduces only what each paper reports; inference-cost views are placeholders until measured.</p></div></div>
+      </section>
+      <section class="section" id="tokens" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Token Usage</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Output Tokens — not yet measured</h3>
+          <p>Output tokens per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="speed" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Speed</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Time per Task — not yet measured</h3>
+          <p>Wall-clock time per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="turns" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Turns</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Average Turns — not applicable</h3>
+          <p>These benchmarks are single-shot evaluations, so agent turns generally don't apply; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="release" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Score vs. Release Date</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Score vs. Release Date</h3>
+          <p>Scatter of score against model release date. Placeholder — release dates not yet wired in.</p><div class="scatter-ph"></div></div></div>
+      </section>
+      <section class="section" id="examples" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Example Tasks</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Example Tasks &amp; Submissions</h3>
+          <p>Worked task instances and per-model submissions. Placeholder — tau labs does not fabricate examples; real instances live in the dataset's repo.</p></div></div>
+      </section>
+    </div>
+  </div>
+  <section style="margin-top:56px">
+    <div class="sec-title"><span class="sq"></span><h2 class="serif" style="font-size:26px">Explore other datasets</h2></div>
+    <div class="explore">
+      <a class="xcard" href="casehold.html"><div class="xt">CaseHOLD</div><div class="xd">A 53,000+ example multiple-choice legal QA dataset that asks a model to pick the correct holding statement for a citing case-law passage.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="unfair-tos-claudette.html"><div class="xt">CLAUDETTE (Unfair-ToS)</div><div class="xd">Detect potentially unfair clauses in online Terms of Service contracts, sentence by sentence.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="clerc.html"><div class="xt">CLERC</div><div class="xd">A large-scale legal case law dataset for benchmarking long-context citation retrieval and retrieval-augmented legal analysis generation.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="contractnli.html"><div class="xt">ContractNLI</div><div class="xd">A document-level NLI dataset over 607 non-disclosure agreements, where a system must classify each of 17 fixed hypotheses as Entailment, Contradiction, or NotMentioned and identify the supporting evidence spans in the contract.</div><div class="xm">entailment</div></a>
+      <a class="xcard" href="cuad.html"><div class="xt">CUAD</div><div class="xd">Extractive span-identification benchmark over 510 legal contracts labeled by lawyers across 41 clause categories relevant to contract review.</div><div class="xm">extraction</div></a>
+      <a class="xcard" href="eur-lex-sum.html"><div class="xt">EUR-Lex-Sum</div><div class="xd">Multi- and cross-lingual long-form summarization of EU legal acts, with manually curated summaries in up to 24 official European languages.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="ledgar.html"><div class="xt">LEDGAR</div><div class="xd">Multilabel classification of individual contract provisions (clauses) into legal topic labels extracted from SEC EDGAR Exhibit-10 filings.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="legalbench.html"><div class="xt">LegalBench</div><div class="xd">A collaboratively built benchmark of 162 legal reasoning tasks spanning six types of legal reasoning (issue-spotting, rule-recall, rule-application, rule-conclusion, interpretation, rhetorical-understanding), used to evaluate 20 LLMs.</div><div class="xm">multi-task</div></a>
+      <a class="xcard" href="legalbench-rag.html"><div class="xt">LegalBench-RAG</div><div class="xd">Retrieval-only benchmark that scores RAG pipelines on pulling the exact minimal text snippets needed to answer legal questions from four legal corpora.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="maud.html"><div class="xt">MAUD</div><div class="xd">Multiple-choice reading comprehension over merger agreement excerpts, requiring models to pick the correct deal-point answer from expert-defined options across 92 M&amp;A legal questions.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="multi-lexsum.html"><div class="xt">Multi-LexSum</div><div class="xd">Multi-document summarization of civil rights lawsuit case files into expert-written summaries at three granularities (long, short, tiny).</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="privacyqa.html"><div class="xt">PrivacyQA</div><div class="xd">Identify which sentences in a mobile app privacy policy answer a user&#x27;s question about that policy.</div><div class="xm">qa</div></a>
+      <a class="xcard" href="sara.html"><div class="xt">SARA</div><div class="xd">Statutory reasoning over US tax-code sections, testing binary entailment and numeric tax computation.</div><div class="xm">entailment</div></a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div class="bc"><a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+      <p>Faithful, paper-sourced leaderboards for legal-NLP benchmarks. Numbers reproduced from each paper's main table — never recomputed.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="index.html">All datasets</a></li><li><a href="index.html">Task types</a></li><li><a href="index.html">Leaderboards</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="index.html">Methodology</a></li><li><a href="index.html">Data sources</a></li><li><a href="index.html">Contributing</a></li></ul></div>
+    <div><h4>Connect</h4><ul><li><a href="index.html">GitHub</a></li><li><a href="index.html">arXiv sources</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 tau labs. Scores reproduced from source papers.</span><span>Terms · Privacy</span></div>
+</div></footer>
+<div id="fab"><button id="theme" title="Toggle light/dark">◐</button></div>
+<script id="page-data" type="application/json">{"title": "BillSum", "sections": [{"id": "score", "defaultMetric": "ROUGE-1", "metrics": [{"key": "ROUGE-1", "name": "ROUGE-1", "dec": 1, "hib": true}, {"key": "ROUGE-2", "name": "ROUGE-2", "dec": 1, "hib": true}, {"key": "ROUGE-L", "name": "ROUGE-L", "dec": 1, "hib": true}], "rows": [{"model": "Oracle", "color": "var(--clay)", "tag": "O", "vals": {"ROUGE-1": 45.11, "ROUGE-2": 28.74, "ROUGE-L": 37.38}, "raw": {"ROUGE-1": "45.11", "ROUGE-2": "28.74", "ROUGE-L": "37.38"}}, {"model": "SumBasic", "color": "var(--violet)", "tag": "S", "vals": {"ROUGE-1": 30.74, "ROUGE-2": 14.16, "ROUGE-L": 23.92}, "raw": {"ROUGE-1": "30.74", "ROUGE-2": "14.16", "ROUGE-L": "23.92"}}, {"model": "LSA", "color": "var(--ggreen)", "tag": "L", "vals": {"ROUGE-1": 32.64, "ROUGE-2": 15.69, "ROUGE-L": 26.26}, "raw": {"ROUGE-1": "32.64", "ROUGE-2": "15.69", "ROUGE-L": "26.26"}}, {"model": "TextRank", "color": "var(--blue)", "tag": "T", "vals": {"ROUGE-1": 34.35, "ROUGE-2": 17.77, "ROUGE-L": 27.8}, "raw": {"ROUGE-1": "34.35", "ROUGE-2": "17.77", "ROUGE-L": "27.8"}}, {"model": "DOC", "color": "var(--pink)", "tag": "D", "vals": {"ROUGE-1": 38.51, "ROUGE-2": 21.38, "ROUGE-L": 31.49}, "raw": {"ROUGE-1": "38.51", "ROUGE-2": "21.38", "ROUGE-L": "31.49"}}, {"model": "SUM", "color": "var(--orange)", "tag": "S", "vals": {"ROUGE-1": 40.69, "ROUGE-2": 23.88, "ROUGE-L": 33.65}, "raw": {"ROUGE-1": "40.69", "ROUGE-2": "23.88", "ROUGE-L": "33.65"}}, {"model": "DOC + SUM", "color": "var(--lime)", "tag": "D", "vals": {"ROUGE-1": 40.8, "ROUGE-2": 23.83, "ROUGE-L": 33.73}, "raw": {"ROUGE-1": "40.8", "ROUGE-2": "23.83", "ROUGE-L": "33.73"}}]}, {"id": "score1", "defaultMetric": "ROUGE-1", "metrics": [{"key": "ROUGE-1", "name": "ROUGE-1", "dec": 1, "hib": true}, {"key": "ROUGE-2", "name": "ROUGE-2", "dec": 1, "hib": true}, {"key": "ROUGE-L", "name": "ROUGE-L", "dec": 1, "hib": true}], "rows": [{"model": "Oracle", "color": "var(--clay)", "tag": "O", "vals": {"ROUGE-1": 48.61, "ROUGE-2": 32.83, "ROUGE-L": 41.94}, "raw": {"ROUGE-1": "48.61", "ROUGE-2": "32.83", "ROUGE-L": "41.94"}}, {"model": "SumBasic", "color": "var(--violet)", "tag": "S", "vals": {"ROUGE-1": 35.47, "ROUGE-2": 16.18, "ROUGE-L": 29.98}, "raw": {"ROUGE-1": "35.47", "ROUGE-2": "16.18", "ROUGE-L": "29.98"}}, {"model": "LSA", "color": "var(--ggreen)", "tag": "L", "vals": {"ROUGE-1": 35.06, "ROUGE-2": 16.34, "ROUGE-L": 29.93}, "raw": {"ROUGE-1": "35.06", "ROUGE-2": "16.34", "ROUGE-L": "29.93"}}, {"model": "TextRank", "color": "var(--blue)", "tag": "T", "vals": {"ROUGE-1": 35.81, "ROUGE-2": 18.1, "ROUGE-L": 29.97}, "raw": {"ROUGE-1": "35.81", "ROUGE-2": "18.1", "ROUGE-L": "29.97"}}, {"model": "DOC", "color": "var(--pink)", "tag": "D", "vals": {"ROUGE-1": 38.35, "ROUGE-2": 19.76, "ROUGE-L": 32.8}, "raw": {"ROUGE-1": "38.35", "ROUGE-2": "19.76", "ROUGE-L": "32.8"}}, {"model": "SUM", "color": "var(--orange)", "tag": "S", "vals": {"ROUGE-1": 38.9, "ROUGE-2": 20.79, "ROUGE-L": 33.2}, "raw": {"ROUGE-1": "38.9", "ROUGE-2": "20.79", "ROUGE-L": "33.2"}}, {"model": "DOC + SUM", "color": "var(--lime)", "tag": "D", "vals": {"ROUGE-1": 39.65, "ROUGE-2": 21.14, "ROUGE-L": 34.05}, "raw": {"ROUGE-1": "39.65", "ROUGE-2": "21.14", "ROUGE-L": "34.05"}}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('page-data').textContent);
+const $=s=>document.querySelector(s);
+function fmt(v,d){return v==null?'—':Number(v).toFixed(d);}
+function drawSection(sec, metricKey){
+  const m = sec.metrics.find(x=>x.key===metricKey) || sec.metrics[0];
+  const rows = sec.rows.filter(r=>r.vals[m.key]!=null).slice()
+      .sort((a,b)=> m.hib ? b.vals[m.key]-a.vals[m.key] : a.vals[m.key]-b.vals[m.key]);
+  const max = Math.max(...rows.map(r=>Math.abs(r.vals[m.key])), 1e-9);
+  const ct = document.getElementById('ct-'+sec.id);
+  if(ct) ct.textContent = DATA.title+': '+m.name;
+  const gl=[0,25,50,75,100].map(p=>`<div class="gl" style="bottom:${p}%"></div>`).join("");
+  document.getElementById('vchart-'+sec.id).innerHTML = gl + rows.map(r=>`
+    <div class="vbar"><span class="v num">${(r.raw&&r.raw[m.key])||fmt(r.vals[m.key],m.dec)}</span>
+      <div class="col" style="height:${(Math.abs(r.vals[m.key])/max*100).toFixed(1)}%;background:${r.color}"></div></div>`).join("");
+  document.getElementById('xaxis-'+sec.id).innerHTML = rows.map(r=>`
+    <div class="xt"><span class="plogo" style="background:${r.color}">${r.tag}</span><span class="lb">${r.model}</span></div>`).join("");
+}
+DATA.sections.forEach(sec=>{
+  drawSection(sec, sec.defaultMetric);
+  const seg = document.querySelector('[data-seg="'+sec.id+'"]');
+  if(seg) seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    [...seg.children].forEach(x=>x.setAttribute('aria-selected', x===b));
+    drawSection(sec, b.dataset.metric);});
+});
+// scroll-spy
+const links=[...document.querySelectorAll('.side a')];
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+// theme
+$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');
+  const mq=matchMedia('(prefers-color-scheme:dark)').matches;
+  document.documentElement.setAttribute('data-theme', cur?(cur==='dark'?'light':'dark'):(mq?'light':'dark'));};
+</script>
+</body>
+</html>

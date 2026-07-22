@@ -1,0 +1,95 @@
+{
+  "slug": "contractnli",
+  "title": "ContractNLI",
+  "paper": {
+    "arxiv_id": "2110.01799",
+    "title": "ContractNLI: A Dataset for Document-level Natural Language Inference for Contracts",
+    "year": 2021,
+    "url": "https://aclanthology.org/2021.findings-emnlp.164/",
+    "authors_short": "Koreeda & Manning"
+  },
+  "task": {
+    "one_liner": "A document-level NLI dataset over 607 non-disclosure agreements, where a system must classify each of 17 fixed hypotheses as Entailment, Contradiction, or NotMentioned and identify the supporting evidence spans in the contract.",
+    "description": "ContractNLI poses, for each of 607 annotated non-disclosure agreements (NDAs), a fixed set of 17 hypotheses (e.g. 'Some obligations of Agreement may survive termination.'). For every document-hypothesis pair, a system must (1) classify the relationship as Entailment, Contradiction, or NotMentioned (three-class document-level NLI), and (2) when the label is Entailment or Contradiction, identify the evidence for that decision as a multi-label set of spans (sentences or list items) within the contract. Evidence spans can be discontinuous and may occur pages apart. The 17 hypotheses are identical across train/dev/test splits, so the task is evaluated as a fixed, closed set of hypotheses applied to unseen contracts.",
+    "background": "Contract review is a time-consuming manual task in which lawyers check whether a contract satisfies or violates a checklist of standard requirements, and existing legal NLP work (e.g. contract element/clause extraction) did not capture the full inferential nature of this process, nor provide evidence for why a system reached its conclusion. The authors introduce ContractNLI as the first dataset to formulate contract review as natural language inference, requiring both a categorical entailment decision and interpretable evidence, and it is presented as the largest annotated contract corpus at the time of publication. The task is designed to be challenging both from a machine learning perspective (multi-task, imbalanced labels, scarce training data) and a linguistic perspective (negation by exception and discontinuous/long-range evidence spans are common in contract language).",
+    "methodology": "The dataset was built by collecting publicly available NDAs (mainly from EDGAR and other web sources), splitting each document into spans (sentences or list items) using a custom tool and Stanza sentence segmentation, and having annotators label, for each of 17 fixed hypotheses, one of Entailment/Contradiction/NotMentioned plus the supporting evidence spans (when applicable). The paper's proposed model, Span NLI BERT, is a Transformer (BERT-base/BERT-large) that processes a hypothesis and windows of the document jointly, adding a special [SPAN] token before each span so the model can output both a per-span evidence probability and a document-level 3-way NLI probability in a single multi-task pass (with context-level outputs aggregated across sliding windows for a document-level prediction). Scoring: for evidence identification the paper reports mean average precision (mAP, i.e. sklearn's average_precision_score) micro-averaged over labels, and precision at recall 0.8 (P@R80) micro-averaged over documents and labels; for NLI it reports accuracy and per-class F1 (Contradiction, Entailment), micro-averaged over documents then macro-averaged over the 17 hypothesis labels (to avoid label imbalance masking poor performance on rare labels). The official Span NLI BERT models were run 10 times with different hyperparameters, and the paper reports the mean (with subscript standard deviation) of the 3 best-performing runs on the dev set; baselines (SQuAD BERT) used an 18-set hyperparameter search with the same top-3 averaging protocol. This matches the evaluation code (evaluate.py / contract_nli/evaluation.py) in the official stanfordnlp/contract-nli-bert repository, which implements average_precision_score for mAP, a precision_at_recall(y_true, y_prob, recall) function for P@R80, and macro-averages per-label accuracy/F1 across the 17 hypotheses.",
+    "task_type": "entailment"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/stanfordnlp/contract-nli-bert",
+    "used_path": "data/",
+    "notes": "Two official Stanford repos exist: stanfordnlp/contract-nli hosts the project website and dataset description only (no code), while stanfordnlp/contract-nli-bert (cloned for this extraction) contains the paper's Span NLI BERT implementation and scoring code (train.py, test.py, evaluate.py, contract_nli/evaluation.py). contract_nli/evaluation.py confirms the metric definitions used above: evaluate_spans() computes mAP via sklearn average_precision_score and P@R80 via a custom precision_at_recall() function; evaluate_class() computes accuracy and per-label-class F1, which are macro-averaged across the 17 hypothesis label ids by _macro_average(). The data/ directory in this dataset-pages checkout is the official train/dev/test.json release (with LICENSE/TERMS/README from the stanfordnlp/contract-nli dataset repo), used here for the task description; used_path is set to data/ since that is what is present locally, though the results below come from the paper's tables and were cross-checked against the code in repo/."
+  },
+  "metrics": [
+    {
+      "name": "Evidence mAP",
+      "definition": "Mean average precision for evidence-span identification (sklearn average_precision_score over per-span probabilities vs. binary evidence labels), micro-averaged over the 17 hypothesis labels. Only computed for document-hypothesis pairs whose gold NLI label is Entailment or Contradiction.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Evidence P@R80",
+      "definition": "Precision at recall 0.8 for evidence-span identification: the precision achieved when the decision threshold is set to reach 0.8 recall, micro-averaged over documents and labels. Used to measure system efficacy at a fixed, human-like coverage level.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "NLI Accuracy",
+      "definition": "Document-level 3-class (Entailment/Contradiction/NotMentioned) classification accuracy, micro-averaged over documents and then macro-averaged over the 17 hypothesis labels. The paper's stated criterion for selecting the best models (used for hyperparameter/checkpoint selection).",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "NLI F1 (Contradiction)",
+      "definition": "F1 score for the Contradiction class in the 3-way NLI classification, micro-averaged over documents then macro-averaged over the 17 hypothesis labels.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "NLI F1 (Entailment)",
+      "definition": "F1 score for the Entailment class in the 3-way NLI classification, micro-averaged over documents then macro-averaged over the 17 hypothesis labels.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Main results: Evidence identification (Table 4)",
+      "source_location": "Table 4, Section 4.3",
+      "columns": ["Model", "Evidence mAP", "Evidence P@R80"],
+      "rows": [
+        {"Model": "Majority vote", "Evidence mAP": "—", "Evidence P@R80": "—"},
+        {"Model": "Doc TF-IDF+SVM", "Evidence mAP": "—", "Evidence P@R80": "—"},
+        {"Model": "Random", "Evidence mAP": ".024", "Evidence P@R80": ".000"},
+        {"Model": "Span TF-IDF+Cosine", "Evidence mAP": ".381", "Evidence P@R80": ".057"},
+        {"Model": "Span TF-IDF+SVM", "Evidence mAP": ".836", "Evidence P@R80": ".322"},
+        {"Model": "SQuAD (BERTbase)", "Evidence mAP": ".825±.004", "Evidence P@R80": ".574±.004"},
+        {"Model": "SQuAD (BERTlarge)", "Evidence mAP": ".869±.005", "Evidence P@R80": ".661±.043"},
+        {"Model": "Ours / Span NLI (BERTbase)", "Evidence mAP": ".885±.025", "Evidence P@R80": ".663±.093"},
+        {"Model": "Ours / Span NLI (BERTlarge)", "Evidence mAP": ".922±.006", "Evidence P@R80": ".793±.018"}
+      ]
+    },
+    {
+      "label": "Main results: NLI classification (Table 4)",
+      "source_location": "Table 4, Section 4.3",
+      "columns": ["Model", "NLI Accuracy", "NLI F1 (Contradiction)", "NLI F1 (Entailment)"],
+      "rows": [
+        {"Model": "Majority vote", "NLI Accuracy": ".674", "NLI F1 (Contradiction)": ".083", "NLI F1 (Entailment)": ".428"},
+        {"Model": "Doc TF-IDF+SVM", "NLI Accuracy": ".733", "NLI F1 (Contradiction)": ".197", "NLI F1 (Entailment)": ".641"},
+        {"Model": "Random", "NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"},
+        {"Model": "Span TF-IDF+Cosine", "NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"},
+        {"Model": "Span TF-IDF+SVM", "NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"},
+        {"Model": "SQuAD (BERTbase)", "NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"},
+        {"Model": "SQuAD (BERTlarge)", "NLI Accuracy": "—", "NLI F1 (Contradiction)": "—", "NLI F1 (Entailment)": "—"},
+        {"Model": "Ours / Span NLI (BERTbase)", "NLI Accuracy": ".838±.020", "NLI F1 (Contradiction)": ".287±.022", "NLI F1 (Entailment)": ".765±.035"},
+        {"Model": "Ours / Span NLI (BERTlarge)", "NLI Accuracy": ".875±.006", "NLI F1 (Contradiction)": ".357±.039", "NLI F1 (Entailment)": ".834±.002"}
+      ]
+    }
+  ],
+  "extraction_notes": "Table 4 ('Main results') in the paper is the single headline table and reports both evidence-identification metrics (mAP, P@R80) and NLI metrics (Accuracy, F1 (C), F1 (E)) side by side for 9 systems: Majority vote and Doc TF-IDF+SVM are NLI-only baselines (no evidence scores, shown as '—' in the paper); Random, Span TF-IDF+Cosine, and Span TF-IDF+SVM are evidence-only baselines (no NLI scores, shown as '—'); SQuAD (BERTbase/large) is an evidence-only Transformer baseline; and 'Ours' (Span NLI BERTbase/large) is the paper's proposed model, reporting both. Per the task instructions this single table was split into two result_tables entries (Evidence identification and NLI classification) since it spans two sub-tasks, and flags.multi_task=true. All numbers were copied verbatim from Table 4 including the paper's subscript standard-deviation notation (rendered here as mean±std, e.g. '.885±.025' for Table 4's '.885.025'), which the paper explains represents standard deviation over the 3 best of 10 hyperparameter runs (Span NLI BERT) or 3 best of 18 hyperparameter runs (SQuAD BERT); rows without a reported standard deviation (Majority vote, Doc TF-IDF+SVM, Random, Span TF-IDF+Cosine, Span TF-IDF+SVM) are single point estimates as printed. NLI Accuracy was designated primary because Section 4.2 states macro-averaged NLI accuracy was used as 'the criterion' for selecting the best models. Table 3 (backbone/pretraining-corpus comparison), Table 5 (hypothesis-usage ablation), Table 6 (oracle-evidence controlled experiment), Table 7 (negation-by-exception controlled experiment), Table 8 (min-token ablation), and Table 9/10/11 (statistics, hypothesis list, hyperparameters) are secondary/ablation/appendix analyses and were excluded per instructions.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": true
+  }
+}

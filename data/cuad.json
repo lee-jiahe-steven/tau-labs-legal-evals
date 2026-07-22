@@ -1,0 +1,68 @@
+{
+  "slug": "cuad",
+  "title": "CUAD",
+  "paper": {
+    "arxiv_id": "2103.06268",
+    "title": "CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2103.06268",
+    "authors_short": "Hendrycks et al."
+  },
+  "task": {
+    "one_liner": "Extractive span-identification benchmark over 510 legal contracts labeled by lawyers across 41 clause categories relevant to contract review.",
+    "description": "CUAD (Contract Understanding Atticus Dataset) asks models to identify, for each of 41 legally important label categories (e.g. Governing Law, Anti-Assignment, Renewal Term, Non-Disparagement), every clause in a contract that is relevant to that category. Models must output the start and end token positions of the relevant span(s), if any, similar in structure to extractive question-answering tasks such as SQuAD 2.0 that allow unanswerable questions. Each label category is posed as a 'question' (with a short description) and the model must extract the contract text spans that answer it, or output no answer if none exists.",
+    "background": "Contract review -- reading contracts to find clauses that create rights, obligations, or risks -- consumes roughly half of many law firms' time and is billed at $500-$900/hour at large US firms, making it expensive for companies and largely inaccessible for small businesses and individuals, who often sign contracts without full review. Despite large pretrained Transformers surpassing humans on general benchmarks like SQuAD 2.0 and SuperGLUE, there was no public large-scale dataset to test whether such models could transfer to a highly specialized, expert domain like legal contract analysis. CUAD, created by The Atticus Project (a non-profit of legal experts), was built to fill this gap: to enable automation of the tedious 'needle in a haystack' portion of contract review, to broaden access to legal support, and to serve as a benchmark for how well NLP models generalize to specialized domains.",
+    "methodology": "CUAD contains 510 contracts (9,283 pages) sourced from the SEC's public EDGAR filings, spanning 25 different contract types, with more than 13,000 expert-verified clause annotations across 41 label categories (organized into general information, 'restrictive covenants', and 'revenue risk' clauses). Annotations were produced by law student annotators who completed 70-100 hours of contract-review training (video instruction, live workshops with lawyers, quizzes) and followed over 100 pages of annotation standards; each annotation was independently checked by three additional annotators for consistency, giving the dataset an estimated creation cost above $2 million. The task is framed as extractive QA: for each contract and label category, a QuestionAnswering-style model (fine-tuned with a sliding window over the document) predicts start/end token spans that should be highlighted, with training/test contracts split 80/20. Because over 99% of sliding-window features contain no relevant span, training downweights empty-span features to rebalance positive/negative examples. Predicted spans are matched to ground-truth spans using the Jaccard similarity coefficient over word sets (lowercased, punctuation removed), with a match threshold of Jaccard >= 0.5. Using each prediction's confidence score, a precision-recall curve is swept across confidence thresholds; the Area Under the Precision-Recall curve (AUPR) summarizes performance across thresholds, and Precision @ 80% Recall / Precision @ 90% Recall report precision at fixed recall operating points (recall is emphasized as more important than precision for the 'needle in a haystack' use case). Models were selected via grid search over learning rate and epoch count, choosing the checkpoint with highest AUPR on a held-out validation set.",
+    "task_type": "extraction"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/TheAtticusProject/cuad",
+    "used_path": "repo/",
+    "notes": "Official repository from The Atticus Project, linked directly in the paper. Cloned shallow into cuad/repo. Contains train.py (fine-tuning QuestionAnswering models with HuggingFace Transformers) and evaluate.py, which implements the SQuAD-style AUPR / Precision-at-Recall scoring (Jaccard-overlap span matching, precision-recall curve construction) described in the paper's Metrics section. No experiments were re-run; code was inspected only to confirm the scoring methodology and metric definitions."
+  },
+  "metrics": [
+    {
+      "name": "AUPR",
+      "definition": "Area Under the Precision-Recall curve. Predictions are ranked by confidence score, and the precision-recall curve is traced by varying the minimum confidence threshold; AUPR summarizes model performance across all thresholds. A predicted span counts as a true positive match to a ground-truth span if their Jaccard word-overlap similarity is >= 0.5.",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "Precision@80%Recall",
+      "definition": "Precision achieved at the confidence threshold where the model reaches 80% recall. Indicates, e.g., how many irrelevant clauses a lawyer must read per relevant clause found when the model is tuned to catch 80% of relevant clauses.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Precision@90%Recall",
+      "definition": "Precision achieved at the confidence threshold where the model reaches 90% recall.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Results of NLP models on CUAD",
+      "source_location": "Table 4 (Section 4.2, Results)",
+      "columns": ["Model", "AUPR", "Precision@80%Recall", "Precision@90%Recall"],
+      "rows": [
+        {"Model": "BERT-base", "AUPR": 32.4, "Precision@80%Recall": 8.2, "Precision@90%Recall": 0.0},
+        {"Model": "BERT-large", "AUPR": 32.3, "Precision@80%Recall": 7.6, "Precision@90%Recall": 0.0},
+        {"Model": "ALBERT-base", "AUPR": 35.3, "Precision@80%Recall": 11.1, "Precision@90%Recall": 0.0},
+        {"Model": "ALBERT-large", "AUPR": 34.9, "Precision@80%Recall": 20.9, "Precision@90%Recall": 0.0},
+        {"Model": "ALBERT-xlarge", "AUPR": 37.8, "Precision@80%Recall": 20.5, "Precision@90%Recall": 0.0},
+        {"Model": "ALBERT-xxlarge", "AUPR": 38.4, "Precision@80%Recall": 31.0, "Precision@90%Recall": 0.0},
+        {"Model": "RoBERTa-base", "AUPR": 42.6, "Precision@80%Recall": 31.1, "Precision@90%Recall": 0.0},
+        {"Model": "RoBERTa-base + Contracts Pretraining", "AUPR": 45.2, "Precision@80%Recall": 34.1, "Precision@90%Recall": 0.0},
+        {"Model": "RoBERTa-large", "AUPR": 48.2, "Precision@80%Recall": 38.1, "Precision@90%Recall": 0.0},
+        {"Model": "DeBERTa-xlarge", "AUPR": 47.8, "Precision@80%Recall": 44.0, "Precision@90%Recall": 17.8}
+      ]
+    }
+  ],
+  "extraction_notes": "All values copied verbatim from Table 4 ('Results of NLP models on CUAD', labeled tab:contracts) in Section 4.2 of the main body. The paper's caption and prose (Section 4.2) both restate DeBERTa-xlarge as best (AUPR 47.8%, Precision@80%Recall 44.0%, Precision@90%Recall 17.8%) and BERT-base as weakest on Precision@80%Recall (8.2%), consistent with the table. Precision@90%Recall is 0.0 for all models except DeBERTa-xlarge in the table as printed. Per-category AUPR breakdown (Figure/Section 'Performance by Category'), model-size ablations (ALBERT parameter scaling), and training-data-fraction ablation (Figure, 'Performance as a Function of Training Data') are reported only as figures/prose, not as a table with per-row numeric cells, and were excluded per instructions to ignore ablation figures/appendix content. Appendix (6-appendix.tex) was not read, per instructions.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}

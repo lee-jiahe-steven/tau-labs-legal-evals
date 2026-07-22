@@ -1,0 +1,63 @@
+{
+  "slug": "casehold",
+  "title": "CaseHOLD",
+  "paper": {
+    "arxiv_id": "2104.08671",
+    "title": "When Does Pretraining Help? Assessing Self-Supervised Learning for Law and the CaseHOLD Dataset of 53,000+ Legal Holdings",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2104.08671",
+    "authors_short": "Zheng et al."
+  },
+  "task": {
+    "one_liner": "A 53,000+ example multiple-choice legal QA dataset that asks a model to pick the correct holding statement for a citing case-law passage.",
+    "description": "CaseHOLD (Case Holdings On Legal Decisions) is a multiple choice question answering task derived from legal citations in U.S. judicial rulings. Each example presents a citing text prompt (context plus a legal citation with a <HOLDING> placeholder) and five candidate holding statements, exactly one of which is the correct holding cited at that point; the other four are similar but incorrect holding statements. The dataset is one of three legal NLP tasks evaluated in the paper (alongside Overruling and Terms of Service), and is presented as the primary, most difficult, and most legally meaningful contribution.",
+    "background": "The paper's motivation is a puzzle in legal NLP: prior work found only marginal gains from domain-specific pretraining (e.g., LEGAL-BERT variants) on legal tasks, seemingly contradicting the intuition that legal language is distinctive. The authors hypothesize this is because existing legal NLP benchmarks (e.g., Overruling, Terms of Service) are too easy or insufficiently domain-specific for domain pretraining to matter, and that U.S. law lacked a benchmark comparable in scale/difficulty to datasets like SQuAD or GLUE. CaseHOLD was built to fill this gap: identifying the holding of a cited case is a canonical, legally meaningful task central to first-year legal education and to common-law reasoning, and it is deliberately constructed (via TF-IDF-selected distractors) to be difficult for both non-neural and Transformer baselines, enabling a cleaner test of when domain pretraining helps.",
+    "methodology": "CaseHOLD is constructed from the Harvard Law Library case law corpus, using a 10% holdout of decisions not used for pretraining Legal-BERT (the remaining 90% was used to pretrain the paper's Legal-BERT models). For each legal citation, the authors extract the parenthetical 'holding' statement following the citation as the correct answer and use the preceding text as the citing-text prompt, inserting a <HOLDING> token at the citation location. Four incorrect answer choices are selected by computing TF-IDF similarity between the correct holding and the pool of other extracted holding statements, picking the most similar (but incorrect) statements to make the task harder, with an upper similarity threshold (0.75) to avoid genuinely indistinguishable distractors. This yields a 5-way multiple-choice item (citing_prompt, holding_0..holding_4, label). A pilot human evaluation by a law student reported 0.94 accuracy. For evaluation, models are fine-tuned on the multiple-choice task by feeding each of the five prompt-answer pairs independently through the model plus a linear layer, then taking softmax over the five concatenated outputs. The benchmark is evaluated with 10-fold cross-validation, reporting mean macro F1 across the 10 folds (with results also reported as mean +/- 1.96 x standard error). Additional task variants (train volume, prompt difficulty, domain match) use an 80/20 train/test split over three random seeds instead of 10-fold CV, but these are secondary/ablation analyses, not the headline result.",
+    "task_type": "multiple-choice"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/reglab/casehold",
+    "used_path": "data/",
+    "notes": "The local data/ directory is the official reglab/casehold HuggingFace dataset loading script package: casehold.py (a datasets.GeneratorBasedBuilder) plus data/all and data/fold_1..fold_10 subdirectories each with train/val/test CSVs, matching the 10-fold CV setup described in the paper. casehold.py itself only defines dataset loading (fields: example_id, citing_prompt, holding_0..holding_4, label) and does not implement scoring; per the paper, models are scored by fine-tuning on the 5-way multiple choice task (prompt+answer pairs passed through the model and a linear layer, softmax over the five outputs) and evaluated with macro F1, averaged over the 10 CV folds. The paper states code, task datasets, and Legal-BERT models are hosted at https://github.com/reglab/casehold."
+  },
+  "metrics": [
+    {
+      "name": "Macro F1",
+      "definition": "Mean macro F1 score for the CaseHOLD 5-way multiple-choice classification task, averaged across 10 cross-validation folds (reported with +/- 1.96 x standard error in the paper). Values are on a 0-1 scale as printed in the paper.",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "F1 (Overruling)",
+      "definition": "Mean F1 score for the binary Overruling classification task, averaged across 10 cross-validation folds.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "F1 (Terms of Service)",
+      "definition": "Mean F1 score for the binary Terms of Service (unfair clause) classification task, averaged across 10 cross-validation folds.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Test performance across all three legal benchmark tasks (Overruling, Terms of Service, CaseHOLD)",
+      "source_location": "Table 4 (\\label{tab:base_performance}), main body, Section 6.1",
+      "columns": ["Model", "Overruling F1", "Terms of Service F1", "CaseHOLD Macro F1"],
+      "rows": [
+        {"Model": "Baseline (BiLSTM)", "Overruling F1": 0.910, "Terms of Service F1": 0.712, "CaseHOLD Macro F1": 0.399},
+        {"Model": "BERT", "Overruling F1": 0.958, "Terms of Service F1": 0.722, "CaseHOLD Macro F1": 0.613},
+        {"Model": "BERT (double)", "Overruling F1": 0.958, "Terms of Service F1": 0.773, "CaseHOLD Macro F1": 0.623},
+        {"Model": "Legal-BERT", "Overruling F1": 0.963, "Terms of Service F1": 0.750, "CaseHOLD Macro F1": 0.680},
+        {"Model": "Custom Legal-BERT", "Overruling F1": 0.974, "Terms of Service F1": 0.787, "CaseHOLD Macro F1": 0.695}
+      ]
+    }
+  ],
+  "extraction_notes": "The paper evaluates three tasks (Overruling, Terms of Service, CaseHOLD) in a single summary table, Table 4 (tab:base_performance, 'Test performance ... aggregated across 10 folds'), which is the paper's headline results table and was used verbatim here, ignoring the task-variant/ablation tables (Table 5 domain-match, train-volume figure, prompt-difficulty figure) which are secondary sensitivity analyses. Numbers are the point estimates (means) from the table; the paper also reports +/-1.96x standard error per cell, which was omitted from the numeric fields per the strict schema (mean value only) but is noted here for completeness, e.g. CaseHOLD Custom Legal-BERT = 0.695 +/- 0.003. Bold formatting in the paper (best score per row) was not carried over since the schema has no bold field; Custom Legal-BERT is the best model on all three tasks. CaseHOLD Macro F1 is treated as the primary metric since the paper frames CaseHOLD as its central contribution and the most difficult/domain-specific task; Overruling and Terms of Service F1 are included as secondary metrics from the same headline table (flags.multi_task=true).",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": true
+  }
+}

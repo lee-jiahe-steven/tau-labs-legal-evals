@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-LexSum — tau labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+  <div class="mainnav">
+    <a href="index.html">Datasets</a><a href="index.html">Tasks</a><a href="index.html">Leaderboards</a><a href="index.html">About</a>
+  </div>
+  <div class="right">
+    <button class="btn dark">GitHub</button>
+    <button class="icobtn" title="Search">⌕</button>
+    <button class="icobtn" title="Share">⤴</button>
+  </div>
+</div></nav>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <a class="crumb" href="index.html">← All datasets</a>
+      <h1>Multi-LexSum Benchmark<br>Leaderboard</h1>
+      <p class="desc">Given the full collection of source documents for a U.S. federal civil rights lawsuit (often exceeding 200 pages / 75k words across dozens of documents), the task is to produce an abstractive summary of the case. Multi-LexSum uniquely provides gold summaries at three granularities for many cases: long (multi-paragraph narrations, 500+ words), short (single paragraph), and tiny (one-sentence &#x27;extreme&#x27; summary), enabling both multi-document summarization (source -&gt; summary) and single-document &#x27;summary of summary&#x27; compression tasks (e.g., long -&gt; short, long -&gt; tiny, short -&gt; tiny).</p>
+      <a class="seeex" href="#examples">See example tasks ↓</a>
+      <div class="metarow">
+        <span class="chip ok">Repo: official ✓</span>
+        <span class="chip">Task <b>summarization</b></span>
+        <span class="chip">Primary <b>R-1 (f1)</b></span>
+        <span class="chip">Models <b>8</b></span>
+        <span class="chip">Shen et al. <b>2022</b></span>
+      </div>
+    </div>
+    <aside class="rel">
+      <div class="rh"><h3>Related Links</h3><span class="x">✕</span></div>
+      <div class="links">
+        <a class="pill" href="https://arxiv.org/abs/2206.10883"><span class="li"></span>Multi-LexSum paper (arXiv:2206.10883) <span class="ar">↗</span></a>
+        <a class="pill" href="https://github.com/multilexsum/dataset"><span class="li"></span>multilexsum/dataset <span class="ar">↗</span></a>
+      </div>
+    </aside>
+  </section>
+  <details class="disc" open>
+    <summary><h2>Background</h2><span class="x">✕</span></summary>
+    <div class="body"><p>The dataset is built from real, ongoing summarization work performed for the Civil Rights Litigation Clearinghouse (CRLC), which posts information about large-scale civil rights lawsuits for lawyers, scholars, policymakers, and the public. Producing these summaries currently requires extensively trained law students/lawyers to read hundreds of pages of legal documents per case. The authors introduce Multi-LexSum (9,280 expert-authored summaries drawn from CRLC writing, covering about 4,500 cases) to study whether state-of-the-art abstractive summarization models can assist this real-world workflow, and find that despite high-quality, style-guided training summaries, current models perform poorly given the extreme length and multi-document nature of the sources.</p></div>
+  </details>
+  <details class="disc" open>
+    <summary><h2>Methodology</h2><span class="x">✕</span></summary>
+    <div class="body"><p>Source documents (e.g., complaints, orders, opinions) for each case are collected as PDF/text; expert-written CRLC summaries at long/short/tiny granularity serve as gold targets. Cases are split into Train (70%), Dev (10%), Test (20%). Baselines include extractive methods (First-k-Sentences, Random-k-Sentences, BERT-EXT) and abstractive fine-tuned models (PEGASUS, BART, Longformer Encoder-Decoder LED-4096/LED-16384, PRIMERA) trained separately for each source-to-summary task (document -&gt; long, document -&gt; short, document -&gt; tiny), as well as models fine-tuned on summary-to-summary compression tasks (long -&gt; short, long -&gt; tiny, short -&gt; tiny) and multitask variants. Evaluation computes ROUGE-1/2/L (F1) between generated and gold summaries using the standard ROUGE implementation, plus BERTScore (BS) F1 for estimated semantic overlap, averaged over the test set; average generated word count is also reported for reference.</p></div>
+  </details>
+  <div class="callout">
+    <span class="lbl">Multi-LexSum</span>
+    <p><b>PRIMERA</b> scores the highest on Multi-LexSum with a R-1 (f1) of <span class="sc">53.73</span>, followed by <b>LED-16384</b> with <span class="sc">49.07</span>, and <b>BART</b> with <span class="sc">48.79</span>.</p>
+  </div>
+  <div class="main">
+    <nav class="side" id="side">
+      <a href="#score" data-t="score"><span class="sq"></span>Document -&gt; Long summary (D -&gt; L)</a>
+      <a href="#score1" data-t="score1"><span class="sq"></span>Document -&gt; Short summary (D -&gt; S)</a>
+      <a href="#score2" data-t="score2"><span class="sq"></span>Document -&gt; Tiny summary (D -&gt; T)</a>
+      <a href="#cost"><span class="sq"></span>Cost</a>
+      <a href="#tokens"><span class="sq"></span>Token Usage</a>
+      <a href="#speed"><span class="sq"></span>Speed</a>
+      <a href="#turns"><span class="sq"></span>Turns</a>
+      <a href="#release"><span class="sq"></span>Score vs. Release Date</a>
+      <a href="#examples"><span class="sq"></span>Example Tasks</a>
+    </nav>
+    <div>
+      <section class="section" id="score">
+        <div class="sec-title"><span class="sq"></span><h2>Document -&gt; Long summary (D -&gt; L)</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score"><button data-metric="R-1 (f1)" aria-selected="true">R-1 (f1)</button><button data-metric="R-2 (f1)" aria-selected="false">R-2 (f1)</button><button data-metric="R-L (f1)" aria-selected="false">R-L (f1)</button><button data-metric="BS (f1)" aria-selected="false">BS (f1)</button><button data-metric="Words" aria-selected="false">Words</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score">Multi-LexSum: R-1 (f1)</div>
+                <div class="cs">Document -&gt; Long summary (D -&gt; L) · reproduced verbatim from Table 3</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">8 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score"></div>
+              <div class="xaxis" id="xaxis-score"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">R-1 (f1)</th><th class="n">R-2 (f1)</th><th class="n">R-L (f1)</th><th class="n">BS (f1)</th><th class="n">Words</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>First k Sent</td><td class="n">30.41</td><td class="n">9.67</td><td class="n">14.50</td><td class="n">9.73</td><td class="n">813.7</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>Random k Sent</td><td class="n">35.62</td><td class="n">9.15</td><td class="n">13.78</td><td class="n">10.91</td><td class="n">838.7</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>BERT-EXT</td><td class="n">36.94</td><td class="n">10.65</td><td class="n">14.43</td><td class="n">12.85</td><td class="n">860.3</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>PEGASUS</td><td class="n">40.79</td><td class="n">20.01</td><td class="n">25.36</td><td class="n">34.83</td><td class="n">203.8</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>BART</td><td class="n">48.79</td><td class="n">23.78</td><td class="n">28.73</td><td class="n">39.55</td><td class="n">351.3</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>LED-4096</td><td class="n">47.75</td><td class="n">24.13</td><td class="n">28.89</td><td class="n">39.10</td><td class="n">295.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>LED-16384</td><td class="n">49.07</td><td class="n">25.17</td><td class="n">29.40</td><td class="n">40.05</td><td class="n">310.1</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>PRIMERA</td><td class="n">53.73</td><td class="n">27.32</td><td class="n">30.89</td><td class="n">42.01</td><td class="n">416.3</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score1">
+        <div class="sec-title"><span class="sq"></span><h2>Document -&gt; Short summary (D -&gt; S)</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score1"><button data-metric="R-1 (f1)" aria-selected="true">R-1 (f1)</button><button data-metric="R-2 (f1)" aria-selected="false">R-2 (f1)</button><button data-metric="R-L (f1)" aria-selected="false">R-L (f1)</button><button data-metric="BS (f1)" aria-selected="false">BS (f1)</button><button data-metric="Words" aria-selected="false">Words</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score1">Multi-LexSum: R-1 (f1)</div>
+                <div class="cs">Document -&gt; Short summary (D -&gt; S) · reproduced verbatim from Table 3</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">8 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score1"></div>
+              <div class="xaxis" id="xaxis-score1"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">R-1 (f1)</th><th class="n">R-2 (f1)</th><th class="n">R-L (f1)</th><th class="n">BS (f1)</th><th class="n">Words</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>First k Sent</td><td class="n">21.97</td><td class="n">7.17</td><td class="n">13.61</td><td class="n">-1.60</td><td class="n">120.5</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>Random k Sent</td><td class="n">24.37</td><td class="n">3.79</td><td class="n">12.92</td><td class="n">5.28</td><td class="n">141.4</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>BERT-EXT</td><td class="n">24.79</td><td class="n">5.48</td><td class="n">13.89</td><td class="n">4.49</td><td class="n">137.3</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>PEGASUS</td><td class="n">43.35</td><td class="n">19.91</td><td class="n">29.99</td><td class="n">37.88</td><td class="n">94.6</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>BART</td><td class="n">43.55</td><td class="n">19.98</td><td class="n">29.84</td><td class="n">37.41</td><td class="n">114.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>LED-4096</td><td class="n">45.44</td><td class="n">21.00</td><td class="n">30.99</td><td class="n">39.33</td><td class="n">103.1</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>LED-16384</td><td class="n">46.54</td><td class="n">22.08</td><td class="n">31.91</td><td class="n">40.00</td><td class="n">108.0</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>PRIMERA</td><td class="n">45.51</td><td class="n">21.04</td><td class="n">30.81</td><td class="n">39.32</td><td class="n">110.2</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="section" id="score2">
+        <div class="sec-title"><span class="sq"></span><h2>Document -&gt; Tiny summary (D -&gt; T)</h2></div>
+        <div class="card">
+          <div class="seg" data-seg="score2"><button data-metric="R-1 (f1)" aria-selected="true">R-1 (f1)</button><button data-metric="R-2 (f1)" aria-selected="false">R-2 (f1)</button><button data-metric="R-L (f1)" aria-selected="false">R-L (f1)</button><button data-metric="BS (f1)" aria-selected="false">BS (f1)</button><button data-metric="Words" aria-selected="false">Words</button></div>
+          <div class="card-in">
+            <div class="card-head">
+              <div>
+                <div class="ct" id="ct-score2">Multi-LexSum: R-1 (f1)</div>
+                <div class="cs">Document -&gt; Tiny summary (D -&gt; T) · reproduced verbatim from Table 3</div>
+              </div>
+              <div class="card-tools">
+                <span class="tool" title="Copy link">🔗</span><span class="tool" title="View as table">▦</span>
+              </div>
+            </div>
+            <div class="ctrls"><span class="dropdown">8 models <span class="cv">▾</span></span></div>
+            <div class="plot">
+              <div class="watermark"><span class="m"></span>tau labs</div>
+              <div class="vchart" id="vchart-score2"></div>
+              <div class="xaxis" id="xaxis-score2"></div>
+            </div>
+            <div class="foot-note">◔ Models reproduced verbatim from the paper; scores never recomputed.</div>
+          </div>
+        </div>
+        <div class="tblcard"><table class="exact">
+          <thead><tr><th>Model</th><th class="n">R-1 (f1)</th><th class="n">R-2 (f1)</th><th class="n">R-L (f1)</th><th class="n">BS (f1)</th><th class="n">Words</th><th class="n">Cost/Task</th><th class="n">Tokens</th><th class="n">Time/Task</th></tr></thead>
+          <tbody>
+          <tr><td class="mdl"><i style="background:var(--clay)"></i>First k Sent</td><td class="n">8.69</td><td class="n">1.07</td><td class="n">6.81</td><td class="n">-8.72</td><td class="n">33.9</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--violet)"></i>Random k Sent</td><td class="n">10.39</td><td class="n">0.84</td><td class="n">7.78</td><td class="n">0.91</td><td class="n">45.9</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--ggreen)"></i>BERT-EXT</td><td class="n">9.74</td><td class="n">1.12</td><td class="n">7.50</td><td class="n">-5.43</td><td class="n">39.3</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--blue)"></i>PEGASUS</td><td class="n">22.61</td><td class="n">7.09</td><td class="n">18.44</td><td class="n">26.78</td><td class="n">22.3</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--pink)"></i>BART</td><td class="n">23.28</td><td class="n">8.19</td><td class="n">19.36</td><td class="n">27.84</td><td class="n">21.7</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--orange)"></i>LED-4096</td><td class="n">26.52</td><td class="n">8.92</td><td class="n">21.47</td><td class="n">30.01</td><td class="n">22.4</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--lime)"></i>LED-16384</td><td class="n">28.11</td><td class="n">9.84</td><td class="n">22.88</td><td class="n">31.41</td><td class="n">21.5</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          <tr><td class="mdl"><i style="background:var(--black)"></i>PRIMERA</td><td class="n">27.56</td><td class="n">9.26</td><td class="n">21.84</td><td class="n">30.40</td><td class="n">27.9</td><td class="na">—</td><td class="na">—</td><td class="na">—</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+      <section class="section" id="cost" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Cost</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Cost per Task — not yet measured</h3>
+          <p>An Artificial-Analysis-style efficiency metric. tau labs reproduces only what each paper reports; inference-cost views are placeholders until measured.</p></div></div>
+      </section>
+      <section class="section" id="tokens" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Token Usage</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Output Tokens — not yet measured</h3>
+          <p>Output tokens per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="speed" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Speed</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Time per Task — not yet measured</h3>
+          <p>Wall-clock time per task. Not reported by the paper; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="turns" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Turns</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Average Turns — not applicable</h3>
+          <p>These benchmarks are single-shot evaluations, so agent turns generally don't apply; placeholder.</p></div></div>
+      </section>
+      <section class="section" id="release" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Score vs. Release Date</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Score vs. Release Date</h3>
+          <p>Scatter of score against model release date. Placeholder — release dates not yet wired in.</p><div class="scatter-ph"></div></div></div>
+      </section>
+      <section class="section" id="examples" style="margin-top:44px">
+        <div class="sec-title"><span class="sq"></span><h2>Example Tasks</h2></div>
+        <div class="card"><div class="empty"><div class="e-ic">◷</div><h3>Example Tasks &amp; Submissions</h3>
+          <p>Worked task instances and per-model submissions. Placeholder — tau labs does not fabricate examples; real instances live in the dataset's repo.</p></div></div>
+      </section>
+    </div>
+  </div>
+  <section style="margin-top:56px">
+    <div class="sec-title"><span class="sq"></span><h2 class="serif" style="font-size:26px">Explore other datasets</h2></div>
+    <div class="explore">
+      <a class="xcard" href="billsum.html"><div class="xt">BillSum</div><div class="xd">Extractive summarization benchmark for US Congressional and California state bills, evaluated with ROUGE.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="casehold.html"><div class="xt">CaseHOLD</div><div class="xd">A 53,000+ example multiple-choice legal QA dataset that asks a model to pick the correct holding statement for a citing case-law passage.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="unfair-tos-claudette.html"><div class="xt">CLAUDETTE (Unfair-ToS)</div><div class="xd">Detect potentially unfair clauses in online Terms of Service contracts, sentence by sentence.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="clerc.html"><div class="xt">CLERC</div><div class="xd">A large-scale legal case law dataset for benchmarking long-context citation retrieval and retrieval-augmented legal analysis generation.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="contractnli.html"><div class="xt">ContractNLI</div><div class="xd">A document-level NLI dataset over 607 non-disclosure agreements, where a system must classify each of 17 fixed hypotheses as Entailment, Contradiction, or NotMentioned and identify the supporting evidence spans in the contract.</div><div class="xm">entailment</div></a>
+      <a class="xcard" href="cuad.html"><div class="xt">CUAD</div><div class="xd">Extractive span-identification benchmark over 510 legal contracts labeled by lawyers across 41 clause categories relevant to contract review.</div><div class="xm">extraction</div></a>
+      <a class="xcard" href="eur-lex-sum.html"><div class="xt">EUR-Lex-Sum</div><div class="xd">Multi- and cross-lingual long-form summarization of EU legal acts, with manually curated summaries in up to 24 official European languages.</div><div class="xm">summarization</div></a>
+      <a class="xcard" href="ledgar.html"><div class="xt">LEDGAR</div><div class="xd">Multilabel classification of individual contract provisions (clauses) into legal topic labels extracted from SEC EDGAR Exhibit-10 filings.</div><div class="xm">classification</div></a>
+      <a class="xcard" href="legalbench.html"><div class="xt">LegalBench</div><div class="xd">A collaboratively built benchmark of 162 legal reasoning tasks spanning six types of legal reasoning (issue-spotting, rule-recall, rule-application, rule-conclusion, interpretation, rhetorical-understanding), used to evaluate 20 LLMs.</div><div class="xm">multi-task</div></a>
+      <a class="xcard" href="legalbench-rag.html"><div class="xt">LegalBench-RAG</div><div class="xd">Retrieval-only benchmark that scores RAG pipelines on pulling the exact minimal text snippets needed to answer legal questions from four legal corpora.</div><div class="xm">retrieval</div></a>
+      <a class="xcard" href="maud.html"><div class="xt">MAUD</div><div class="xd">Multiple-choice reading comprehension over merger agreement excerpts, requiring models to pick the correct deal-point answer from expert-defined options across 92 M&amp;A legal questions.</div><div class="xm">multiple-choice</div></a>
+      <a class="xcard" href="privacyqa.html"><div class="xt">PrivacyQA</div><div class="xd">Identify which sentences in a mobile app privacy policy answer a user&#x27;s question about that policy.</div><div class="xm">qa</div></a>
+      <a class="xcard" href="sara.html"><div class="xt">SARA</div><div class="xd">Statutory reasoning over US tax-code sections, testing binary entailment and numeric tax computation.</div><div class="xm">entailment</div></a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div class="bc"><a class="logo" href="index.html"><span class="mk"></span>tau&nbsp;labs</a>
+      <p>Faithful, paper-sourced leaderboards for legal-NLP benchmarks. Numbers reproduced from each paper's main table — never recomputed.</p></div>
+    <div><h4>Explore</h4><ul><li><a href="index.html">All datasets</a></li><li><a href="index.html">Task types</a></li><li><a href="index.html">Leaderboards</a></li></ul></div>
+    <div><h4>Project</h4><ul><li><a href="index.html">Methodology</a></li><li><a href="index.html">Data sources</a></li><li><a href="index.html">Contributing</a></li></ul></div>
+    <div><h4>Connect</h4><ul><li><a href="index.html">GitHub</a></li><li><a href="index.html">arXiv sources</a></li></ul></div>
+  </div>
+  <div class="base"><span>© 2026 tau labs. Scores reproduced from source papers.</span><span>Terms · Privacy</span></div>
+</div></footer>
+<div id="fab"><button id="theme" title="Toggle light/dark">◐</button></div>
+<script id="page-data" type="application/json">{"title": "Multi-LexSum", "sections": [{"id": "score", "defaultMetric": "R-1 (f1)", "metrics": [{"key": "R-1 (f1)", "name": "R-1 (f1)", "dec": 1, "hib": true}, {"key": "R-2 (f1)", "name": "R-2 (f1)", "dec": 1, "hib": true}, {"key": "R-L (f1)", "name": "R-L (f1)", "dec": 1, "hib": true}, {"key": "BS (f1)", "name": "BS (f1)", "dec": 1, "hib": true}, {"key": "Words", "name": "Words", "dec": 1, "hib": false}], "rows": [{"model": "First k Sent", "color": "var(--clay)", "tag": "F", "vals": {"R-1 (f1)": 30.41, "R-2 (f1)": 9.67, "R-L (f1)": 14.5, "BS (f1)": 9.73, "Words": 813.7}, "raw": {"R-1 (f1)": "30.41", "R-2 (f1)": "9.67", "R-L (f1)": "14.50", "BS (f1)": "9.73", "Words": "813.7"}}, {"model": "Random k Sent", "color": "var(--violet)", "tag": "R", "vals": {"R-1 (f1)": 35.62, "R-2 (f1)": 9.15, "R-L (f1)": 13.78, "BS (f1)": 10.91, "Words": 838.7}, "raw": {"R-1 (f1)": "35.62", "R-2 (f1)": "9.15", "R-L (f1)": "13.78", "BS (f1)": "10.91", "Words": "838.7"}}, {"model": "BERT-EXT", "color": "var(--ggreen)", "tag": "B", "vals": {"R-1 (f1)": 36.94, "R-2 (f1)": 10.65, "R-L (f1)": 14.43, "BS (f1)": 12.85, "Words": 860.3}, "raw": {"R-1 (f1)": "36.94", "R-2 (f1)": "10.65", "R-L (f1)": "14.43", "BS (f1)": "12.85", "Words": "860.3"}}, {"model": "PEGASUS", "color": "var(--blue)", "tag": "P", "vals": {"R-1 (f1)": 40.79, "R-2 (f1)": 20.01, "R-L (f1)": 25.36, "BS (f1)": 34.83, "Words": 203.8}, "raw": {"R-1 (f1)": "40.79", "R-2 (f1)": "20.01", "R-L (f1)": "25.36", "BS (f1)": "34.83", "Words": "203.8"}}, {"model": "BART", "color": "var(--pink)", "tag": "B", "vals": {"R-1 (f1)": 48.79, "R-2 (f1)": 23.78, "R-L (f1)": 28.73, "BS (f1)": 39.55, "Words": 351.3}, "raw": {"R-1 (f1)": "48.79", "R-2 (f1)": "23.78", "R-L (f1)": "28.73", "BS (f1)": "39.55", "Words": "351.3"}}, {"model": "LED-4096", "color": "var(--orange)", "tag": "L", "vals": {"R-1 (f1)": 47.75, "R-2 (f1)": 24.13, "R-L (f1)": 28.89, "BS (f1)": 39.1, "Words": 295.0}, "raw": {"R-1 (f1)": "47.75", "R-2 (f1)": "24.13", "R-L (f1)": "28.89", "BS (f1)": "39.10", "Words": "295.0"}}, {"model": "LED-16384", "color": "var(--lime)", "tag": "L", "vals": {"R-1 (f1)": 49.07, "R-2 (f1)": 25.17, "R-L (f1)": 29.4, "BS (f1)": 40.05, "Words": 310.1}, "raw": {"R-1 (f1)": "49.07", "R-2 (f1)": "25.17", "R-L (f1)": "29.40", "BS (f1)": "40.05", "Words": "310.1"}}, {"model": "PRIMERA", "color": "var(--black)", "tag": "P", "vals": {"R-1 (f1)": 53.73, "R-2 (f1)": 27.32, "R-L (f1)": 30.89, "BS (f1)": 42.01, "Words": 416.3}, "raw": {"R-1 (f1)": "53.73", "R-2 (f1)": "27.32", "R-L (f1)": "30.89", "BS (f1)": "42.01", "Words": "416.3"}}]}, {"id": "score1", "defaultMetric": "R-1 (f1)", "metrics": [{"key": "R-1 (f1)", "name": "R-1 (f1)", "dec": 1, "hib": true}, {"key": "R-2 (f1)", "name": "R-2 (f1)", "dec": 1, "hib": true}, {"key": "R-L (f1)", "name": "R-L (f1)", "dec": 1, "hib": true}, {"key": "BS (f1)", "name": "BS (f1)", "dec": 1, "hib": true}, {"key": "Words", "name": "Words", "dec": 1, "hib": false}], "rows": [{"model": "First k Sent", "color": "var(--clay)", "tag": "F", "vals": {"R-1 (f1)": 21.97, "R-2 (f1)": 7.17, "R-L (f1)": 13.61, "BS (f1)": -1.6, "Words": 120.5}, "raw": {"R-1 (f1)": "21.97", "R-2 (f1)": "7.17", "R-L (f1)": "13.61", "BS (f1)": "-1.60", "Words": "120.5"}}, {"model": "Random k Sent", "color": "var(--violet)", "tag": "R", "vals": {"R-1 (f1)": 24.37, "R-2 (f1)": 3.79, "R-L (f1)": 12.92, "BS (f1)": 5.28, "Words": 141.4}, "raw": {"R-1 (f1)": "24.37", "R-2 (f1)": "3.79", "R-L (f1)": "12.92", "BS (f1)": "5.28", "Words": "141.4"}}, {"model": "BERT-EXT", "color": "var(--ggreen)", "tag": "B", "vals": {"R-1 (f1)": 24.79, "R-2 (f1)": 5.48, "R-L (f1)": 13.89, "BS (f1)": 4.49, "Words": 137.3}, "raw": {"R-1 (f1)": "24.79", "R-2 (f1)": "5.48", "R-L (f1)": "13.89", "BS (f1)": "4.49", "Words": "137.3"}}, {"model": "PEGASUS", "color": "var(--blue)", "tag": "P", "vals": {"R-1 (f1)": 43.35, "R-2 (f1)": 19.91, "R-L (f1)": 29.99, "BS (f1)": 37.88, "Words": 94.6}, "raw": {"R-1 (f1)": "43.35", "R-2 (f1)": "19.91", "R-L (f1)": "29.99", "BS (f1)": "37.88", "Words": "94.6"}}, {"model": "BART", "color": "var(--pink)", "tag": "B", "vals": {"R-1 (f1)": 43.55, "R-2 (f1)": 19.98, "R-L (f1)": 29.84, "BS (f1)": 37.41, "Words": 114.0}, "raw": {"R-1 (f1)": "43.55", "R-2 (f1)": "19.98", "R-L (f1)": "29.84", "BS (f1)": "37.41", "Words": "114.0"}}, {"model": "LED-4096", "color": "var(--orange)", "tag": "L", "vals": {"R-1 (f1)": 45.44, "R-2 (f1)": 21.0, "R-L (f1)": 30.99, "BS (f1)": 39.33, "Words": 103.1}, "raw": {"R-1 (f1)": "45.44", "R-2 (f1)": "21.00", "R-L (f1)": "30.99", "BS (f1)": "39.33", "Words": "103.1"}}, {"model": "LED-16384", "color": "var(--lime)", "tag": "L", "vals": {"R-1 (f1)": 46.54, "R-2 (f1)": 22.08, "R-L (f1)": 31.91, "BS (f1)": 40.0, "Words": 108.0}, "raw": {"R-1 (f1)": "46.54", "R-2 (f1)": "22.08", "R-L (f1)": "31.91", "BS (f1)": "40.00", "Words": "108.0"}}, {"model": "PRIMERA", "color": "var(--black)", "tag": "P", "vals": {"R-1 (f1)": 45.51, "R-2 (f1)": 21.04, "R-L (f1)": 30.81, "BS (f1)": 39.32, "Words": 110.2}, "raw": {"R-1 (f1)": "45.51", "R-2 (f1)": "21.04", "R-L (f1)": "30.81", "BS (f1)": "39.32", "Words": "110.2"}}]}, {"id": "score2", "defaultMetric": "R-1 (f1)", "metrics": [{"key": "R-1 (f1)", "name": "R-1 (f1)", "dec": 1, "hib": true}, {"key": "R-2 (f1)", "name": "R-2 (f1)", "dec": 1, "hib": true}, {"key": "R-L (f1)", "name": "R-L (f1)", "dec": 1, "hib": true}, {"key": "BS (f1)", "name": "BS (f1)", "dec": 1, "hib": true}, {"key": "Words", "name": "Words", "dec": 1, "hib": false}], "rows": [{"model": "First k Sent", "color": "var(--clay)", "tag": "F", "vals": {"R-1 (f1)": 8.69, "R-2 (f1)": 1.07, "R-L (f1)": 6.81, "BS (f1)": -8.72, "Words": 33.9}, "raw": {"R-1 (f1)": "8.69", "R-2 (f1)": "1.07", "R-L (f1)": "6.81", "BS (f1)": "-8.72", "Words": "33.9"}}, {"model": "Random k Sent", "color": "var(--violet)", "tag": "R", "vals": {"R-1 (f1)": 10.39, "R-2 (f1)": 0.84, "R-L (f1)": 7.78, "BS (f1)": 0.91, "Words": 45.9}, "raw": {"R-1 (f1)": "10.39", "R-2 (f1)": "0.84", "R-L (f1)": "7.78", "BS (f1)": "0.91", "Words": "45.9"}}, {"model": "BERT-EXT", "color": "var(--ggreen)", "tag": "B", "vals": {"R-1 (f1)": 9.74, "R-2 (f1)": 1.12, "R-L (f1)": 7.5, "BS (f1)": -5.43, "Words": 39.3}, "raw": {"R-1 (f1)": "9.74", "R-2 (f1)": "1.12", "R-L (f1)": "7.50", "BS (f1)": "-5.43", "Words": "39.3"}}, {"model": "PEGASUS", "color": "var(--blue)", "tag": "P", "vals": {"R-1 (f1)": 22.61, "R-2 (f1)": 7.09, "R-L (f1)": 18.44, "BS (f1)": 26.78, "Words": 22.3}, "raw": {"R-1 (f1)": "22.61", "R-2 (f1)": "7.09", "R-L (f1)": "18.44", "BS (f1)": "26.78", "Words": "22.3"}}, {"model": "BART", "color": "var(--pink)", "tag": "B", "vals": {"R-1 (f1)": 23.28, "R-2 (f1)": 8.19, "R-L (f1)": 19.36, "BS (f1)": 27.84, "Words": 21.7}, "raw": {"R-1 (f1)": "23.28", "R-2 (f1)": "8.19", "R-L (f1)": "19.36", "BS (f1)": "27.84", "Words": "21.7"}}, {"model": "LED-4096", "color": "var(--orange)", "tag": "L", "vals": {"R-1 (f1)": 26.52, "R-2 (f1)": 8.92, "R-L (f1)": 21.47, "BS (f1)": 30.01, "Words": 22.4}, "raw": {"R-1 (f1)": "26.52", "R-2 (f1)": "8.92", "R-L (f1)": "21.47", "BS (f1)": "30.01", "Words": "22.4"}}, {"model": "LED-16384", "color": "var(--lime)", "tag": "L", "vals": {"R-1 (f1)": 28.11, "R-2 (f1)": 9.84, "R-L (f1)": 22.88, "BS (f1)": 31.41, "Words": 21.5}, "raw": {"R-1 (f1)": "28.11", "R-2 (f1)": "9.84", "R-L (f1)": "22.88", "BS (f1)": "31.41", "Words": "21.5"}}, {"model": "PRIMERA", "color": "var(--black)", "tag": "P", "vals": {"R-1 (f1)": 27.56, "R-2 (f1)": 9.26, "R-L (f1)": 21.84, "BS (f1)": 30.4, "Words": 27.9}, "raw": {"R-1 (f1)": "27.56", "R-2 (f1)": "9.26", "R-L (f1)": "21.84", "BS (f1)": "30.40", "Words": "27.9"}}]}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('page-data').textContent);
+const $=s=>document.querySelector(s);
+function fmt(v,d){return v==null?'—':Number(v).toFixed(d);}
+function drawSection(sec, metricKey){
+  const m = sec.metrics.find(x=>x.key===metricKey) || sec.metrics[0];
+  const rows = sec.rows.filter(r=>r.vals[m.key]!=null).slice()
+      .sort((a,b)=> m.hib ? b.vals[m.key]-a.vals[m.key] : a.vals[m.key]-b.vals[m.key]);
+  const max = Math.max(...rows.map(r=>Math.abs(r.vals[m.key])), 1e-9);
+  const ct = document.getElementById('ct-'+sec.id);
+  if(ct) ct.textContent = DATA.title+': '+m.name;
+  const gl=[0,25,50,75,100].map(p=>`<div class="gl" style="bottom:${p}%"></div>`).join("");
+  document.getElementById('vchart-'+sec.id).innerHTML = gl + rows.map(r=>`
+    <div class="vbar"><span class="v num">${(r.raw&&r.raw[m.key])||fmt(r.vals[m.key],m.dec)}</span>
+      <div class="col" style="height:${(Math.abs(r.vals[m.key])/max*100).toFixed(1)}%;background:${r.color}"></div></div>`).join("");
+  document.getElementById('xaxis-'+sec.id).innerHTML = rows.map(r=>`
+    <div class="xt"><span class="plogo" style="background:${r.color}">${r.tag}</span><span class="lb">${r.model}</span></div>`).join("");
+}
+DATA.sections.forEach(sec=>{
+  drawSection(sec, sec.defaultMetric);
+  const seg = document.querySelector('[data-seg="'+sec.id+'"]');
+  if(seg) seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    [...seg.children].forEach(x=>x.setAttribute('aria-selected', x===b));
+    drawSection(sec, b.dataset.metric);});
+});
+// scroll-spy
+const links=[...document.querySelectorAll('.side a')];
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  links.forEach(l=>l.classList.toggle('active', l.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:"-40% 0px -55% 0px"});
+document.querySelectorAll('.section').forEach(s=>spy.observe(s));
+// theme
+$('#theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme');
+  const mq=matchMedia('(prefers-color-scheme:dark)').matches;
+  document.documentElement.setAttribute('data-theme', cur?(cur==='dark'?'light':'dark'):(mq?'light':'dark'));};
+</script>
+</body>
+</html>

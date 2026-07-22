@@ -1,0 +1,99 @@
+{
+  "slug": "legalbench-rag",
+  "title": "LegalBench-RAG",
+  "paper": {
+    "arxiv_id": "2408.10343",
+    "title": "LegalBench-RAG: A Benchmark for Retrieval-Augmented Generation in the Legal Domain",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2408.10343",
+    "authors_short": "Pipitone & Alami"
+  },
+  "task": {
+    "one_liner": "Retrieval-only benchmark that scores RAG pipelines on pulling the exact minimal text snippets needed to answer legal questions from four legal corpora.",
+    "description": "LegalBench-RAG evaluates the retrieval stage of RAG systems on legal question answering. Given a query, a system must retrieve character-level spans from a document corpus; retrieved spans are scored against expert-annotated ground-truth snippets using character-overlap Precision@k and Recall@k, computed separately for each source dataset and aggregated with equal weight across datasets.",
+    "background": "Prior legal-AI benchmarks such as LegalBench evaluate only the generation/reasoning stage of RAG pipelines, assuming the correct context is already provided to the LLM. In practice, retrieval quality is a major bottleneck for legal RAG applications, and no standardized benchmark existed to isolate and measure it. LegalBench-RAG was built to fill this gap by focusing purely on retrieval: given a corpus and a query, can a system find the precise, minimal supporting text (not just the right document)?",
+    "methodology": "The authors built LegalBench-RAG by reverse-engineering the original LegalBench dataset: for each LegalBench question tied to an annotation category, they traced back to the source legal document and identified the exact character-span snippet(s) that justify the answer, drawing on four underlying corpora (CUAD, MAUD, ContractNLI, PrivacyQA). This yields 6,889 query-snippet pairs across 714 documents (~80M characters); a lighter LegalBench-RAG-mini subset (776 queries, 194 per source dataset) is used for the paper's experiments. Retrieval is scored via character-level overlap between retrieved spans and ground-truth spans: Precision@k = (retrieved chars overlapping ground truth) / (total retrieved chars), Recall@k = (retrieved chars overlapping ground truth) / (total ground-truth chars), each averaged per query then equally weighted across the four source datasets. The paper benchmarks baseline RAG pipelines (OpenAI text-embedding-3-large embeddings, SQLite Vec store) varying chunking strategy (naive fixed 500-char chunks vs. Recursive Character Text Splitter) and post-processing (no reranker vs. Cohere rerank-english-v3.0), reporting Precision@k and Recall@k for k in {1,2,4,8,16,32,64}.",
+    "task_type": "retrieval"
+  },
+  "repo": {
+    "status": "official",
+    "url": "https://github.com/zeroentropy-ai/legalbenchrag",
+    "used_path": "data/",
+    "notes": "Git checkout confirms origin https://github.com/zeroentropy-ai/legalbenchrag (paper also links github.com/zeroentropy-cc/legalbenchrag, an older org name for the same repo). legalbenchrag/run_benchmark.py defines QAResult.precision/recall as character-span overlap ratios (intersection of retrieved span and ground-truth span in characters, divided by total retrieved or total relevant characters respectively); BenchmarkResult.get_avg_recall_and_precision averages per-query scores and equally weights the four constituent datasets (privacy_qa, contractnli, maud, cuad), matching the paper's 'ALL' row."
+  },
+  "metrics": [
+    {
+      "name": "Recall@64",
+      "definition": "Character-level recall at k=64: fraction of ground-truth answer characters covered by the union of the top-64 retrieved chunks' spans, averaged over queries and equally weighted across the four constituent datasets (ContractNLI, MAUD, CUAD, PrivacyQA).",
+      "primary": true,
+      "higher_is_better": true
+    },
+    {
+      "name": "Recall@k",
+      "definition": "Character-level recall at retrieval depth k (k in {1,2,4,8,16,32,64}): overlapping characters between retrieved spans and ground-truth snippet spans, divided by total ground-truth characters, averaged per query.",
+      "primary": false,
+      "higher_is_better": true
+    },
+    {
+      "name": "Precision@k",
+      "definition": "Character-level precision at retrieval depth k (k in {1,2,4,8,16,32,64}): overlapping characters between retrieved spans and ground-truth snippet spans, divided by total retrieved characters, averaged per query.",
+      "primary": false,
+      "higher_is_better": true
+    }
+  ],
+  "result_tables": [
+    {
+      "label": "Naive chunking (500-char fixed), no reranker",
+      "source_location": "Table 3 (tab:chunking_performance_naive)",
+      "columns": ["Model", "Precision@1", "Precision@2", "Precision@4", "Precision@8", "Precision@16", "Precision@32", "Precision@64", "Recall@1", "Recall@2", "Recall@4", "Recall@8", "Recall@16", "Recall@32", "Recall@64"],
+      "rows": [
+        {"Model": "PrivacyQA", "Precision@1": "7.86", "Precision@2": "7.31", "Precision@4": "6.41", "Precision@8": "5.06", "Precision@16": "3.58", "Precision@32": "2.41", "Precision@64": "1.54", "Recall@1": "7.45", "Recall@2": "12.53", "Recall@4": "20.88", "Recall@8": "32.38", "Recall@16": "42.45", "Recall@32": "54.27", "Recall@64": "66.07"},
+        {"Model": "ContractNLI", "Precision@1": "16.45", "Precision@2": "14.80", "Precision@4": "12.53", "Precision@8": "9.73", "Precision@16": "6.70", "Precision@32": "4.65", "Precision@64": "3.04", "Recall@1": "11.32", "Recall@2": "19.10", "Recall@4": "29.79", "Recall@8": "45.59", "Recall@16": "56.75", "Recall@32": "69.88", "Recall@64": "86.57"},
+        {"Model": "MAUD", "Precision@1": "3.36", "Precision@2": "2.65", "Precision@4": "2.18", "Precision@8": "1.89", "Precision@16": "1.48", "Precision@32": "1.06", "Precision@64": "0.75", "Recall@1": "2.54", "Recall@2": "3.12", "Recall@4": "4.53", "Recall@8": "8.75", "Recall@16": "13.16", "Recall@32": "18.36", "Recall@64": "25.62"},
+        {"Model": "CUAD", "Precision@1": "9.27", "Precision@2": "8.05", "Precision@4": "5.98", "Precision@8": "4.33", "Precision@16": "2.77", "Precision@32": "1.77", "Precision@64": "1.09", "Recall@1": "12.60", "Recall@2": "19.47", "Recall@4": "27.92", "Recall@8": "40.70", "Recall@16": "51.02", "Recall@32": "64.38", "Recall@64": "75.71"},
+        {"Model": "ALL", "Precision@1": "2.40", "Precision@2": "3.76", "Precision@4": "4.97", "Precision@8": "4.33", "Precision@16": "3.39", "Precision@32": "2.17", "Precision@64": "1.29", "Recall@1": "3.37", "Recall@2": "8.44", "Recall@4": "21.30", "Recall@8": "34.51", "Recall@16": "48.88", "Recall@32": "64.47", "Recall@64": "76.39"}
+      ]
+    },
+    {
+      "label": "Recursive Character Text Splitter (RCTS) chunking, no reranker",
+      "source_location": "Table 4 (tab:chunking_performance_rcts)",
+      "columns": ["Model", "Precision@1", "Precision@2", "Precision@4", "Precision@8", "Precision@16", "Precision@32", "Precision@64", "Recall@1", "Recall@2", "Recall@4", "Recall@8", "Recall@16", "Recall@32", "Recall@64"],
+      "rows": [
+        {"Model": "PrivacyQA", "Precision@1": "14.38", "Precision@2": "13.55", "Precision@4": "12.34", "Precision@8": "9.03", "Precision@16": "6.06", "Precision@32": "4.17", "Precision@64": "2.81", "Recall@1": "8.85", "Recall@2": "15.21", "Recall@4": "27.92", "Recall@8": "42.37", "Recall@16": "55.12", "Recall@32": "71.19", "Recall@64": "84.19"},
+        {"Model": "ContractNLI", "Precision@1": "6.63", "Precision@2": "5.29", "Precision@4": "3.89", "Precision@8": "2.81", "Precision@16": "1.98", "Precision@32": "1.29", "Precision@64": "0.90", "Recall@1": "7.63", "Recall@2": "11.33", "Recall@4": "17.34", "Recall@8": "24.99", "Recall@16": "35.80", "Recall@32": "46.57", "Recall@64": "61.72"},
+        {"Model": "MAUD", "Precision@1": "2.65", "Precision@2": "1.77", "Precision@4": "1.96", "Precision@8": "1.40", "Precision@16": "1.39", "Precision@32": "1.15", "Precision@64": "0.82", "Recall@1": "1.65", "Recall@2": "2.09", "Recall@4": "4.59", "Recall@8": "6.18", "Recall@16": "12.93", "Recall@32": "21.04", "Recall@64": "28.28"},
+        {"Model": "CUAD", "Precision@1": "1.97", "Precision@2": "4.03", "Precision@4": "4.83", "Precision@8": "4.20", "Precision@16": "2.94", "Precision@32": "1.99", "Precision@64": "1.25", "Recall@1": "1.62", "Recall@2": "8.11", "Recall@4": "17.72", "Recall@8": "31.68", "Recall@16": "44.38", "Recall@32": "60.04", "Recall@64": "74.70"},
+        {"Model": "ALL", "Precision@1": "6.41", "Precision@2": "6.16", "Precision@4": "5.76", "Precision@8": "4.36", "Precision@16": "3.09", "Precision@32": "2.15", "Precision@64": "1.45", "Recall@1": "4.94", "Recall@2": "9.19", "Recall@4": "16.90", "Recall@8": "26.30", "Recall@16": "37.06", "Recall@32": "49.71", "Recall@64": "62.22"}
+      ]
+    },
+    {
+      "label": "Naive chunking (500-char fixed) with Cohere Reranker",
+      "source_location": "Table 5 (tab:chunking_performance_reranker)",
+      "columns": ["Model", "Precision@1", "Precision@2", "Precision@4", "Precision@8", "Precision@16", "Precision@32", "Precision@64", "Recall@1", "Recall@2", "Recall@4", "Recall@8", "Recall@16", "Recall@32", "Recall@64"],
+      "rows": [
+        {"Model": "PrivacyQA", "Precision@1": "14.38", "Precision@2": "13.55", "Precision@4": "12.34", "Precision@8": "9.02", "Precision@16": "6.06", "Precision@32": "4.17", "Precision@64": "2.81", "Recall@1": "8.85", "Recall@2": "15.21", "Recall@4": "27.92", "Recall@8": "42.37", "Recall@16": "55.12", "Recall@32": "71.19", "Recall@64": "84.19"},
+        {"Model": "ContractNLI", "Precision@1": "6.63", "Precision@2": "5.28", "Precision@4": "3.89", "Precision@8": "2.81", "Precision@16": "1.98", "Precision@32": "1.29", "Precision@64": "0.90", "Recall@1": "7.63", "Recall@2": "11.34", "Recall@4": "17.34", "Recall@8": "24.99", "Recall@16": "35.80", "Recall@32": "46.57", "Recall@64": "61.72"},
+        {"Model": "MAUD", "Precision@1": "2.64", "Precision@2": "1.77", "Precision@4": "1.96", "Precision@8": "1.40", "Precision@16": "1.38", "Precision@32": "1.15", "Precision@64": "0.82", "Recall@1": "1.65", "Recall@2": "2.09", "Recall@4": "5.59", "Recall@8": "6.18", "Recall@16": "12.93", "Recall@32": "21.04", "Recall@64": "28.28"},
+        {"Model": "CUAD", "Precision@1": "1.97", "Precision@2": "4.03", "Precision@4": "4.83", "Precision@8": "4.20", "Precision@16": "2.94", "Precision@32": "1.99", "Precision@64": "1.25", "Recall@1": "1.62", "Recall@2": "8.11", "Recall@4": "17.72", "Recall@8": "31.68", "Recall@16": "44.38", "Recall@32": "60.04", "Recall@64": "74.70"},
+        {"Model": "ALL", "Precision@1": "6.41", "Precision@2": "6.16", "Precision@4": "5.76", "Precision@8": "4.36", "Precision@16": "3.09", "Precision@32": "2.15", "Precision@64": "1.45", "Recall@1": "4.94", "Recall@2": "9.19", "Recall@4": "16.90", "Recall@8": "26.30", "Recall@16": "37.05", "Recall@32": "49.71", "Recall@64": "62.22"}
+      ]
+    },
+    {
+      "label": "RCTS chunking with Cohere Reranker",
+      "source_location": "Table 6 (tab:rcts_reranker)",
+      "columns": ["Model", "Precision@1", "Precision@2", "Precision@4", "Precision@8", "Precision@16", "Precision@32", "Precision@64", "Recall@1", "Recall@2", "Recall@4", "Recall@8", "Recall@16", "Recall@32", "Recall@64"],
+      "rows": [
+        {"Model": "PrivacyQA", "Precision@1": "13.94", "Precision@2": "15.91", "Precision@4": "13.32", "Precision@8": "9.57", "Precision@16": "6.88", "Precision@32": "4.68", "Precision@64": "3.28", "Recall@1": "7.32", "Recall@2": "16.12", "Recall@4": "25.65", "Recall@8": "35.60", "Recall@16": "51.87", "Recall@32": "64.98", "Recall@64": "79.61"},
+        {"Model": "ContractNLI", "Precision@1": "5.08", "Precision@2": "5.59", "Precision@4": "5.04", "Precision@8": "3.67", "Precision@16": "2.52", "Precision@32": "1.75", "Precision@64": "1.17", "Recall@1": "4.91", "Recall@2": "9.33", "Recall@4": "16.09", "Recall@8": "25.83", "Recall@16": "35.04", "Recall@32": "46.90", "Recall@64": "62.97"},
+        {"Model": "MAUD", "Precision@1": "1.94", "Precision@2": "2.63", "Precision@4": "2.05", "Precision@8": "1.77", "Precision@16": "1.79", "Precision@32": "1.55", "Precision@64": "1.12", "Recall@1": "0.52", "Recall@2": "2.48", "Recall@4": "4.39", "Recall@8": "7.24", "Recall@16": "14.03", "Recall@32": "22.60", "Recall@64": "31.46"},
+        {"Model": "CUAD", "Precision@1": "3.53", "Precision@2": "4.18", "Precision@4": "6.18", "Precision@8": "5.06", "Precision@16": "3.93", "Precision@32": "2.74", "Precision@64": "1.66", "Recall@1": "3.17", "Recall@2": "7.33", "Recall@4": "18.26", "Recall@8": "28.67", "Recall@16": "42.50", "Recall@32": "55.66", "Recall@64": "70.19"},
+        {"Model": "ALL", "Precision@1": "6.13", "Precision@2": "7.08", "Precision@4": "6.65", "Precision@8": "5.02", "Precision@16": "3.78", "Precision@32": "2.68", "Precision@64": "1.81", "Recall@1": "3.98", "Recall@2": "8.82", "Recall@4": "16.10", "Recall@8": "24.34", "Recall@16": "35.86", "Recall@32": "47.54", "Recall@64": "61.06"}
+      ]
+    }
+  ],
+  "extraction_notes": "All values copied verbatim (as percentages, no % sign in source) from the four main-body results tables (Tables 3-6 in the tex source: tab:chunking_performance_naive, tab:chunking_performance_rcts, tab:chunking_performance_reranker, tab:rcts_reranker). Each table reports the same experimental grid (Precision@k and Recall@k for k=1,2,4,8,16,32,64) across the four constituent datasets plus an equally-weighted 'ALL' aggregate row, varying only chunking strategy (naive 500-char fixed vs. RCTS) and post-processing (no reranker vs. Cohere rerank-english-v3.0). The paper states RCTS + no reranker was the best-performing configuration overall (Section 5.1), so its ALL-row Recall@64 (62.22) is treated as the headline/primary metric. All experiments were run on LegalBench-RAG-mini (776 queries) per the paper's Experimental Setup section. Two minor apparent typos in the source tex were preserved verbatim: Table 5's MAUD Recall@4 reads 5.59 (vs. 4.53/4.59 in the analogous cells of Tables 3/4) and Table 5's ALL Recall@16 reads 37.05 (vs. 37.06 in Table 4) -- these are copied exactly as printed, not corrected. Appendix and ablation content (Appendix A QA-pair schema, dataset-statistics Tables 1-2 for LegalBench-RAG and LegalBench-RAG-mini) was excluded per instructions.",
+  "flags": {
+    "no_results_table": false,
+    "multi_task": false
+  }
+}
